@@ -31,6 +31,7 @@ Usage (repo root):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -60,6 +61,12 @@ from src.utils.artifact_store import artifact_file, save_frame
 _TRAIN_WINDOW, _TEST_WINDOW, _STEP = 30, 10, 10
 _RANDOM_STATE = 42
 _K = 10
+
+
+def _stable_seed(key: object, base_seed: int) -> int:
+    """SHA-256 stable seed, reproducible across Python processes (R6)."""
+    digest = hashlib.sha256(repr(key).encode()).hexdigest()[:8]
+    return int(digest, 16) + base_seed
 
 
 def _pooled_auc(df: pd.DataFrame) -> float:
@@ -98,8 +105,9 @@ def _permuted_auc(df: pd.DataFrame, episode_ids: np.ndarray,
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         try:
-            return float(roc_auc_score(perm_y_true, df["y_prob"].to_numpy()))
-        except ValueError:
+            auc = float(roc_auc_score(perm_y_true, df["y_prob"].to_numpy()))
+            return auc if not np.isnan(auc) else 0.5
+        except (ValueError, TypeError):
             # All one class after permutation — return 0.5 (chance)
             return 0.5
 
@@ -110,16 +118,17 @@ def _run_one(group_key: tuple, group: pd.DataFrame, B: int, seed: int) -> dict:
     episode_ids = group["episode_id"].to_numpy()
 
     rng = np.random.default_rng(seed)
+    perm_seeds = rng.integers(0, 2**31, size=B).tolist()
     perm_aucs = np.array(
         Parallel(n_jobs=-1, backend="loky")(
-            delayed(lambda s=rng.integers(0, 2**31): _permuted_auc(
-                group, episode_ids, np.random.default_rng(s)
-            ))()
-            for _ in range(B)
+            delayed(_permuted_auc)(group, episode_ids, np.random.default_rng(s))
+            for s in perm_seeds
         )
     )
 
-    p_value = float((1 + np.sum(perm_aucs >= obs_auc)) / (1 + B))
+    exceedance = int(np.sum(perm_aucs >= obs_auc))
+    p_value = float((1 + exceedance) / (1 + B))
+    mc_se = float(np.sqrt(p_value * (1 - p_value) / B))
     return {
         "horizon": int(horizon),
         "model": str(model),
@@ -129,6 +138,9 @@ def _run_one(group_key: tuple, group: pd.DataFrame, B: int, seed: int) -> dict:
         "perm_auc_mean": float(perm_aucs.mean()),
         "perm_auc_sd": float(perm_aucs.std()),
         "perm_auc_p95": float(np.percentile(perm_aucs, 95)),
+        "exceedance_count": exceedance,
+        "mc_se": mc_se,
+        "seed_used": seed,
         "p_value": p_value,
         "primary": bool(horizon == 10 and model == "logistic"),
     }
@@ -150,25 +162,41 @@ def _refit_one_permutation(perm_seed: int, data: pd.DataFrame,
                             event_dates: pd.Series,
                             splits: list,
                             combined_cols: list,
+                            episode_ids_all: np.ndarray,
                             h: int = 10) -> float:
     """
     One full-refit permutation for the direction classifier at horizon h.
-    Permutes y_true at episode level across ALL events, then runs the
-    complete walk-forward (feature selection, scaler, model) per fold.
+    Permutes y_true at episode level (complete episode vectors shuffled
+    among episodes of the same size), then runs the complete walk-forward
+    (feature selection, scaler, model) per fold.
     Returns pooled ROC AUC on the permuted labels.
     """
     rng = np.random.default_rng(perm_seed)
     ycol = horizon_col(h)
     endcol = horizon_end_col(h)
 
-    # Build the full label array and episode ids for all labelled events
     all_valid_idx = np.where(data[ycol].notna().to_numpy())[0]
     all_lab = (data[ycol].iloc[all_valid_idx].to_numpy() < 0).astype(int)
+    ep_ids = episode_ids_all[all_valid_idx]
 
-    # Episode-level permutation on the full label set
-    # Each event is its own episode (episode_id == row index)
-    perm_lab = rng.permutation(all_lab)
-    # Map original row index to permuted label
+    # Episode-level permutation: permute episode label vectors
+    unique_eps = np.unique(ep_ids)
+    ep_to_rows: dict[int, list[int]] = {}
+    for local_i, ep in enumerate(ep_ids):
+        ep_to_rows.setdefault(int(ep), []).append(local_i)
+
+    ep_labels = {ep: all_lab[rows] for ep, rows in ep_to_rows.items()}
+    eps_arr = np.array(unique_eps)
+    perm_eps = rng.permutation(eps_arr)
+    ep_perm_map = dict(zip(eps_arr, perm_eps))
+
+    perm_lab = np.empty_like(all_lab)
+    for ep, rows in ep_to_rows.items():
+        source_ep = ep_perm_map[ep]
+        src_rows = ep_to_rows[source_ep]
+        for i, row in enumerate(rows):
+            perm_lab[row] = ep_labels[source_ep][i % len(src_rows)]
+
     perm_label_map = dict(zip(all_valid_idx, perm_lab))
 
     pooled_prob, pooled_true = [], []
@@ -219,10 +247,12 @@ def _run_refit(B: int, seed: int) -> dict:
     Full-refit permutation for h=10, logistic (the primary comparison).
     Returns a result dict compatible with _run_one output.
     """
+    from src.evaluation.verification import build_episode_ids
     t0 = time.time()
     data, event_dates, splits, combined_cols = _load_refit_data()
 
-    # Observed AUC from the saved predictions (unchanged)
+    episode_ids_all = build_episode_ids(event_dates, gap_days=14)
+
     preds = pd.read_parquet(artifact_file("aspi_direction_predictions.parquet"))
     primary_preds = preds[(preds["horizon"] == 10) & (preds["model"] == "logistic")].reset_index(drop=True)
     obs_auc = float(roc_auc_score(primary_preds["y_true"], primary_preds["y_prob"]))
@@ -234,14 +264,16 @@ def _run_refit(B: int, seed: int) -> dict:
     perm_aucs = np.array(
         Parallel(n_jobs=-1, backend="loky")(
             delayed(_refit_one_permutation)(
-                s, data, event_dates, splits, combined_cols, h=10
+                s, data, event_dates, splits, combined_cols, episode_ids_all, h=10
             )
             for s in perm_seeds
         )
     )
 
     runtime_s = time.time() - t0
-    p_value = float((1 + np.sum(perm_aucs >= obs_auc)) / (1 + B))
+    exceedance = int(np.sum(perm_aucs >= obs_auc))
+    p_value = float((1 + exceedance) / (1 + B))
+    mc_se = float(np.sqrt(p_value * (1 - p_value) / B))
     return {
         "horizon": 10,
         "model": "logistic",
@@ -251,6 +283,9 @@ def _run_refit(B: int, seed: int) -> dict:
         "perm_auc_mean": float(perm_aucs.mean()),
         "perm_auc_sd": float(perm_aucs.std()),
         "perm_auc_p95": float(np.percentile(perm_aucs, 95)),
+        "exceedance_count": exceedance,
+        "mc_se": mc_se,
+        "seed_used": seed,
         "p_value": p_value,
         "primary": True,
         "refit": True,
@@ -281,7 +316,7 @@ def main():
             # Primary gets full refit — handle after the loop
             continue
         print(f"  horizon={horizon}, model={model}, n={len(group)} ", end="", flush=True)
-        result = _run_one(key, group.reset_index(drop=True), B, seed + hash(key) % 10000)
+        result = _run_one(key, group.reset_index(drop=True), B, _stable_seed(key, seed))
         result["refit"] = False
         result["runtime_seconds"] = float("nan")
         marker = " <-- PRIMARY (fixed)" if is_primary else ""
@@ -290,7 +325,7 @@ def main():
 
     if args.refit:
         print(f"  horizon=10, model=logistic [FULL REFIT] …", flush=True)
-        refit_result = _run_refit(B, seed + hash((10, "logistic")) % 10000)
+        refit_result = _run_refit(B, _stable_seed((10, "logistic"), seed))
         print(f"AUC={refit_result['observed_auc']:.4f}  p={refit_result['p_value']:.4f}"
               f"  runtime={refit_result['runtime_seconds']:.0f}s  <-- PRIMARY (refit)")
         rows.append(refit_result)
@@ -309,16 +344,20 @@ def main():
             f"Full-refit permutation test, B={B}, seed={seed}. "
             "Primary (h=10, logistic): entire walk-forward refit per permutation "
             "(CollinearityRFTopK k=10, StandardScaler, LogisticRegression max_iter=5000). "
+            "Episode-level shuffling via SHA-256 stable seeds (R6/R7). "
             "Other 9 comparisons: fixed-prediction episode-level permutation. "
             "Holm correction across all 10 comparisons. "
+            "Columns exceedance_count, mc_se, seed_used added for transparency. "
             "refit=True marks the full-refit row."
         )
     else:
         artifact_name = "aspi_direction_permutation"
         note = (
             f"Episode-level permutation test, B={B}, seed={seed}. "
-            "y_true permuted at episode level (one event per episode). "
+            "y_true permuted at episode level (complete episode vectors shuffled). "
+            "SHA-256 stable per-spec seeds (R6): seed_used = SHA256(repr(key))[:8] + base. "
             "p = (1 + count(perm_auc >= obs_auc)) / (1 + B). "
+            "Columns exceedance_count, mc_se, seed_used added for transparency. "
             "primary=True marks the pre-declared horizon=10 / logistic comparison."
         )
 
