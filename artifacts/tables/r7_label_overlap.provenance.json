@@ -1,0 +1,27 @@
+{
+  "written_utc": "2026-12-19T07:00:33+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "r7_label_overlap",
+  "rows": 3,
+  "columns": [
+    "endpoint",
+    "n",
+    "connected_components",
+    "largest_component",
+    "n_overlap_edges"
+  ],
+  "note": "Label-window overlap connected components for held-out events (R7-T8). Diagnostic only \u2014 does not change models or labels. Held-out = rows 30 to 69."
+}
