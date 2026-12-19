@@ -137,6 +137,8 @@ def main(exclude_competing: bool = False):
 
     splits = list(generate_walk_forward_splits(len(data), TRAIN_WINDOW, TEST_WINDOW, STEP))
     rows = []
+    all_train_dur = []
+    all_train_obs = []
 
     for fold_i, split in enumerate(splits):
         purged = purge_horizon_overlap(split, event_dates, end_dates)
@@ -150,6 +152,8 @@ def main(exclude_competing: bool = False):
             X_tr_raw, X_te_raw, cols=[c for c in MEDIAN_IMPUTE_COLS if c in feature_cols])
         X_tr, X_te = X_tr.fillna(0.0), X_te.fillna(0.0)
         y_tr, obs_tr, dd_tr = y[tr], observed[tr], drawdown[tr]
+        all_train_dur.extend(y_tr.tolist())
+        all_train_obs.extend(obs_tr.tolist())
 
         km_base = km_curve(y_tr, obs_tr, len(te))
         preds = {"km_train_baseline": km_base}
@@ -230,7 +234,11 @@ def main(exclude_competing: bool = False):
                                              cl, random_state=RANDOM_STATE, return_draws=True)
         # One-sided bootstrap p against chance concordance, for the Holm correction below.
         p_one_sided = float(np.mean(draws <= 0.5)) if len(draws) >= 100 else np.nan
-        ibs = integrated_brier_score(d, e, S)
+        ibs = integrated_brier_score(
+            d, e, S,
+            train_durations=np.asarray(all_train_dur, float),
+            train_event_observed=np.asarray(all_train_obs, bool),
+        )
         row = {"model": name, "n": len(g), "n_recovered": int(e.sum()),
                "n_censored": int((~e).sum()), "c_index": c,
                "c_index_ci_low": lo, "c_index_ci_high": hi,
