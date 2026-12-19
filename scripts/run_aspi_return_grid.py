@@ -112,7 +112,9 @@ def _pipeline(steps):
     # SimpleImputer is always the first step — fitted on each inner training split during
     # inner CV, and on the full outer training fold for the final fit. This ensures no
     # outer training median leaks into inner CV splits (R7-T7).
-    impute = ("impute", SimpleImputer(strategy="median", keep_empty_features=True))
+    si = SimpleImputer(strategy="median", keep_empty_features=True)
+    si.set_output(transform="pandas")  # preserve DataFrame column names for CollinearityRFTopK
+    impute = ("impute", si)
     return Pipeline([impute] + steps, memory=Memory(location=str(_SELECTOR_CACHE), verbose=0))
 
 

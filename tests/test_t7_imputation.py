@@ -123,6 +123,35 @@ def test_imputer_inside_pipeline_no_outer_leakage():
     assert learned_median_col0 != 999.0, "Imputer used test-set sentinel value."
 
 
+def test_pipeline_imputer_outputs_dataframe():
+    """SimpleImputer in _pipeline() must output a DataFrame (set_output pandas) so
+    CollinearityRFTopK receives string column names, not integer indices."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "run_aspi_return_grid", ROOT / "scripts" / "run_aspi_return_grid.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+    except Exception:
+        pass
+
+    from sklearn.linear_model import Ridge as _Ridge
+    from sklearn.preprocessing import StandardScaler as _SS
+    pipe = mod._pipeline([("scale", _SS()), ("model", _Ridge())])
+    imputer = pipe.named_steps["impute"]
+
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame(rng.standard_normal((10, 3)), columns=["a", "b", "c"])
+    X.iloc[0, 0] = np.nan
+    out = imputer.fit_transform(X)
+    assert isinstance(out, pd.DataFrame), (
+        "SimpleImputer must output a DataFrame (set_output transform='pandas') "
+        "so downstream CollinearityRFTopK gets string column names."
+    )
+    assert list(out.columns) == ["a", "b", "c"]
+
+
 def test_pipeline_imputer_is_first_step():
     """The _pipeline() helper must place SimpleImputer as step 0."""
     sys.path.insert(0, str(ROOT / "scripts"))
