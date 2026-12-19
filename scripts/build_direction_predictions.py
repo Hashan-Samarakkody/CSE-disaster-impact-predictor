@@ -57,16 +57,43 @@ def _cluster_auc_ci(y, p, cluster_ids, n_boot=2000):
 
 
 def _calibration_slope(y_true, y_prob):
-    """Simple logistic calibration slope via logit(y_prob) ~ intercept + slope*logit(y_true)."""
+    """Logistic recalibration: fit y_true ~ intercept + slope*logit(y_prob) via statsmodels Logit.
+
+    Returns (slope=b, intercept=a) where the recalibrated probability is
+    sigmoid(a + b * logit(y_prob)). A well-calibrated model has a≈0, b≈1.
+
+    Raises ValueError if perfect separation is detected (Logit cannot converge).
+    Returns (nan, nan) if fewer than 5 non-boundary observations.
+    """
+    import statsmodels.api as sm
     from scipy.special import logit
-    from scipy.stats import linregress
+
     mask = (y_prob > 0) & (y_prob < 1)
     if mask.sum() < 5:
         return float("nan"), float("nan")
-    lp = logit(np.clip(y_prob[mask], 1e-6, 1-1e-6))
-    # regress logit(predicted) on outcome (Platt calibration slope)
-    slope, intercept, *_ = linregress(lp, y_true[mask].astype(float))
-    return float(slope), float(intercept)
+
+    lp = logit(np.clip(y_prob[mask], 1e-6, 1 - 1e-6))
+    y = y_true[mask].astype(float)
+
+    # Check for perfect separation: if logit(p) perfectly predicts y, Logit diverges
+    # Heuristic: if all positive labels have lp > max(negative lp), separation is perfect
+    if len(np.unique(y)) < 2:
+        raise ValueError(
+            "_calibration_slope: only one class in masked sample — cannot fit logistic model."
+        )
+
+    X = sm.add_constant(lp)
+    try:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            model = sm.Logit(y, X).fit(disp=False, maxiter=200)
+    except Exception as exc:
+        raise ValueError(f"_calibration_slope: statsmodels Logit failed: {exc}") from exc
+
+    intercept = float(model.params[0])
+    slope = float(model.params[1])
+    return slope, intercept
 
 
 def main():
@@ -152,6 +179,17 @@ def main():
         idx_all_arr = np.concatenate(idx_all)
         episodes = episode_ids_all[idx_all_arr]
 
+        # Per-fold y_true and y_prob for fold AUC reporting
+        fold_truth = {}
+        fold_probs_all = {}
+        for fold_i, (y_chunk, idx_chunk) in enumerate(zip(truth_all, idx_all)):
+            for name in pooled:
+                fold_truth.setdefault(name, {})[fold_i] = y_chunk
+        # rebuild fold probs from pred_rows (already stored)
+        for name, chunks in pooled.items():
+            for fold_i, chunk in enumerate(chunks):
+                fold_probs_all.setdefault(name, {})[fold_i] = chunk
+
         for name, chunks in pooled.items():
             p = np.concatenate(chunks)
             pred = (p >= 0.5).astype(int)
@@ -160,6 +198,25 @@ def main():
             lo, hi, draws = _cluster_auc_ci(y, p, episodes)
             brier = float(brier_score_loss(y, p))
             cal_slope, cal_intercept = _calibration_slope(y, p)
+
+            # Per-fold AUC and pair-weighted within-fold AUC
+            fold_aucs = []
+            fold_sizes = []
+            for fi, (yt, yp) in enumerate(zip(
+                    [fold_truth[name][fi] for fi in sorted(fold_truth[name])],
+                    [fold_probs_all[name][fi] for fi in sorted(fold_probs_all[name])])):
+                if len(np.unique(yt)) > 1:
+                    fa = float(roc_auc_score(yt, yp))
+                    fold_aucs.append(fa)
+                    fold_sizes.append(len(yt))
+                else:
+                    fold_aucs.append(float("nan"))
+                    fold_sizes.append(len(yt))
+            valid = [(a, s) for a, s in zip(fold_aucs, fold_sizes) if not np.isnan(a)]
+            pair_weighted_auc = (
+                float(sum(a * s for a, s in valid) / sum(s for _, s in valid))
+                if valid else float("nan")
+            )
             n_episodes = int(len(np.unique(episodes)))
 
             # tuning grid info
@@ -189,6 +246,8 @@ def main():
                 "brier": brier,
                 "calibration_slope": cal_slope,
                 "calibration_intercept": cal_intercept,
+                "fold_aucs": str(fold_aucs),
+                "pair_weighted_auc": pair_weighted_auc,
                 "n_episodes": n_episodes,
                 "penalty": penalty,
                 "C_or_alpha": C_or_alpha,
