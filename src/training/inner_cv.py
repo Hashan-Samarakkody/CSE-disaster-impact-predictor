@@ -12,31 +12,6 @@ import pandas as pd
 from sklearn.model_selection import TimeSeriesSplit
 
 
-def purged_inner_cv(dates_real, label_end_real, n_splits: int = 3):
-    """Time ordered inner splits with each split purged against its own validation origin."""
-    n_rows = len(dates_real)
-    splitter = TimeSeriesSplit(n_splits=max(2, min(n_splits, n_rows - 1)))
-    dates = pd.Series(dates_real).reset_index(drop=True)
-    label_end = pd.Series(label_end_real).reset_index(drop=True)
-
-    raw_splits = list(splitter.split(np.arange(n_rows)))
-    purged = []
-    for train_idx, val_idx in raw_splits:
-        if len(val_idx) == 0 or len(train_idx) == 0:
-            continue
-        first_val_date = dates.iloc[val_idx[0]]
-        train_end = label_end.iloc[train_idx]
-        keep = (train_end.isna() | (train_end < first_val_date)).to_numpy()
-        if keep.any():
-            purged.append((train_idx[keep], val_idx))
-
-    if not purged:
-        print("purged_inner_cv: every inner split lost its entire training side, "
-              "falling back to the unpurged splits for this fold and target.")
-        return raw_splits
-    return purged
-
-
 def purged_inner_splits(dates, label_end, n_splits: int = 3, min_train_rows: int = 5):
     """Stricter variant: reduce the split count rather than ever dropping the purge.
 

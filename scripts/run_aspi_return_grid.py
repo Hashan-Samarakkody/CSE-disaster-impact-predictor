@@ -79,10 +79,9 @@ _SELECTOR_CACHE = Path(tempfile.mkdtemp(prefix="y1_selector_cache_"))
 # inner CV
 
 def purged_inner_splits(dates, label_end, n_splits=3):
-    """Purged temporal inner CV (`notebooks/_shared.purged_inner_cv`'s rule), but
-    degrading the way protocol section 1.7 requires instead of reverting to an unpurged
-    split: try `n_splits`, then fewer, and return `[]` (caller uses fixed defaults) if
-    even 2 splits cannot survive the purge. Leakage protection is never removed."""
+    """Purged temporal inner CV: try `n_splits`, then fewer, return `[]` (caller uses
+    fixed defaults) if even 2 splits cannot survive the purge. Leakage protection is
+    never removed (protocol section 1.7). Identical to src.training.inner_cv.purged_inner_splits."""
     from sklearn.model_selection import TimeSeriesSplit
 
     n = len(dates)
@@ -108,14 +107,18 @@ def purged_inner_splits(dates, label_end, n_splits=3):
 
 def _pipeline(steps):
     from joblib import Memory
+    from sklearn.impute import SimpleImputer
 
-    return Pipeline(steps, memory=Memory(location=str(_SELECTOR_CACHE), verbose=0))
+    # SimpleImputer is always the first step — fitted on each inner training split during
+    # inner CV, and on the full outer training fold for the final fit. This ensures no
+    # outer training median leaks into inner CV splits (R7-T7).
+    impute = ("impute", SimpleImputer(strategy="median", keep_empty_features=True))
+    return Pipeline([impute] + steps, memory=Memory(location=str(_SELECTOR_CACHE), verbose=0))
 
 
 def build_search(name, k, cv_splits):
-    """(estimator, needs_fit_with_grid). Selection is NESTED inside the inner CV
-    (`CollinearityRFTopK` is a pipeline step), so the selector refits on every inner
-    split and every hyperparameter candidate."""
+    """(estimator, needs_fit_with_grid). Imputation + selection nested inside inner CV
+    so no outer training statistics leak into inner validation splits."""
     sel = CollinearityRFTopK(k=k, random_state=RANDOM_STATE)
     if name == "ridge":
         pipe = _pipeline([("sel", sel), ("scale", StandardScaler()), ("model", Ridge())])
@@ -251,10 +254,7 @@ def main():
                         continue
                     tr_rows, y_fit = tr[keep], y_tr[keep]
 
-                X_tr_raw, X_te_raw = data.loc[tr_rows, cols], data.loc[te, cols]
-                X_tr, X_te = median_impute_from_train(
-                    X_tr_raw, X_te_raw, cols=[c for c in MEDIAN_IMPUTE_COLS if c in cols])
-                X_tr, X_te = X_tr.fillna(0.0), X_te.fillna(0.0)
+                X_tr, X_te = data.loc[tr_rows, cols], data.loc[te, cols]
 
                 if residual:
                     fit_target = y_fit - exp_h[tr_rows]  # Stage B learns the disaster residual
@@ -272,7 +272,13 @@ def main():
                     if k > len(cols):
                         continue
                     # Fold-level selection record (train rows only) for the stability table.
-                    selector = CollinearityRFTopK(k=k, random_state=RANDOM_STATE).fit(X_tr, fit_target)
+                    # Impute X_tr with its own median to match what the pipeline's
+                    # SimpleImputer will do when fitted on the same training rows.
+                    from sklearn.impute import SimpleImputer as _SI
+                    X_tr_imp = pd.DataFrame(
+                        _SI(strategy="median", keep_empty_features=True).fit_transform(X_tr),
+                        columns=X_tr.columns, index=X_tr.index)
+                    selector = CollinearityRFTopK(k=k, random_state=RANDOM_STATE).fit(X_tr_imp, fit_target)
                     for rank, feat in enumerate(selector.selected_, start=1):
                         stability_rows.append({"horizon": h, "info_set": info, "k": k,
                                                "fold": fold_i, "feature": feat, "rank": rank})
