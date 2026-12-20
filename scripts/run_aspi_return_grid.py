@@ -6,6 +6,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 import warnings
 from pathlib import Path
 
@@ -199,19 +200,19 @@ def main():
     # A cache written under a different HORIZONS is stale, not reusable (T4 added h=1).
     if cached is not None and all(str(h) in cached.columns for h in HORIZONS):
         expected = {h: cached[str(h)].to_numpy(float) for h in HORIZONS}
-        print(f"Stage A: reusing {cache.name}")
+        print(f"Stage A: reusing {cache.name}", flush=True)
     else:
         if cached is not None:
             missing = [h for h in HORIZONS if str(h) not in cached.columns]
-            print(f"Stage A: {cache.name} lacks horizons {missing}; refitting")
-        print("Stage A: fitting per-event normal-market expected-return models ...")
+            print(f"Stage A: {cache.name} lacks horizons {missing}; refitting", flush=True)
+        print("Stage A: fitting per-event normal-market expected-return models ...", flush=True)
         expected = stage_a_expected_returns(market_feats, positions, HORIZONS)
         pd.DataFrame({str(h): expected[h] for h in HORIZONS}).to_parquet(cache, index=False)
     for h in HORIZONS:
-        print(f"  h={h:2d}: {np.isfinite(expected[h]).sum()}/{len(expected[h])} events with an estimate")
+        print(f"  h={h:2d}: {np.isfinite(expected[h]).sum()}/{len(expected[h])} events with an estimate", flush=True)
 
     splits = list(generate_walk_forward_splits(len(data), TRAIN_WINDOW, TEST_WINDOW, STEP))
-    print(f"{len(splits)} outer folds, train={TRAIN_WINDOW} test={TEST_WINDOW} step={STEP}")
+    print(f"{len(splits)} outer folds, train={TRAIN_WINDOW} test={TEST_WINDOW} step={STEP}", flush=True)
 
     oof_rows, stability_rows = [], []
 
@@ -226,7 +227,7 @@ def main():
             tr = purged.train_index[y_all.iloc[purged.train_index].notna().to_numpy()]
             te = split.test_index[y_all.iloc[split.test_index].notna().to_numpy()]
             if len(tr) < 10 or len(te) == 0:
-                print(f"  h={h} fold {fold_i}: skipped (train={len(tr)} test={len(te)})")
+                print(f"  h={h} fold {fold_i}: skipped (train={len(tr)} test={len(te)})", flush=True)
                 continue
 
             y_tr, y_te = y_all.iloc[tr].to_numpy(float), y_all.iloc[te].to_numpy(float)
@@ -295,11 +296,12 @@ def main():
                                              "row": int(row), "y_true": y_te[j],
                                              "y_pred": float(pred[j])})
             print(f"  h={h:2d} fold {fold_i}: train={len(tr)} test={len(te)} "
-                  f"inner_splits={len(cv_splits) if cv_splits else 'defaults'}")
+                  f"inner_splits={len(cv_splits) if cv_splits else 'defaults'} "
+                  f"[{time.strftime('%H:%M:%S')}]", flush=True)
 
     oof = pd.DataFrame(oof_rows)
     save_frame(oof, "aspi_grid_predictions", "Out-of-fold predictions for every return grid configuration.")
-    print(f"\nwrote aspi_grid_predictions.parquet ({len(oof)} rows)")
+    print(f"\nwrote aspi_grid_predictions.parquet ({len(oof)} rows)", flush=True)
 
     # metrics + verdicts
     metrics, verdicts = [], []
@@ -373,14 +375,15 @@ def main():
     exploratory = vt[~vt["confirmatory"]] if len(vt) else vt
     save_frame(primary, "aspi_grid_verdicts", "Confirmatory comparisons only; Holm applied to this family alone.")
     save_frame(exploratory, "aspi_grid_verdicts_exploratory", "Non-confirmatory comparisons, never Holm corrected with the primary family.")
-    print(f"wrote aspi_grid_metrics.parquet ({len(mt)} configs)")
+    print(f"wrote aspi_grid_metrics.parquet ({len(mt)} configs)", flush=True)
     print(f"wrote aspi_grid_verdicts.parquet: CONFIRMATORY family of {len(primary)} "
           f"comparisons (h={CONFIRMATORY_HORIZON}, {CONFIRMATORY_INFO_SETS}, "
           f"k={CONFIRMATORY_CAPACITY}, {CONFIRMATORY_MODELS}), "
           f"{int(primary['boot_beats'].sum()) if len(primary) else 0} with a CI excluding zero, "
-          f"{int(primary['holm_significant'].sum()) if len(primary) else 0} surviving Holm")
+          f"{int(primary['holm_significant'].sum()) if len(primary) else 0} surviving Holm",
+          flush=True)
     print(f"wrote aspi_grid_verdicts_exploratory.parquet ({len(exploratory)} comparisons, "
-          f"never corrected jointly with the confirmatory family)")
+          f"never corrected jointly with the confirmatory family)", flush=True)
 
     # feature stability
     st = pd.DataFrame(stability_rows)
@@ -393,12 +396,12 @@ def main():
     stab.sort_values(["horizon", "info_set", "k", "selection_frequency", "mean_rank"],
                      ascending=[True, True, True, False, True], inplace=True)
     save_frame(stab, "aspi_grid_feature_stability", "How often each feature was selected across folds.")
-    print(f"wrote aspi_grid_feature_stability.parquet ({len(stab)} rows)")
+    print(f"wrote aspi_grid_feature_stability.parquet ({len(stab)} rows)", flush=True)
 
     # direction (secondary)
     direction = run_direction_analysis(data, event_dates, splits, sets["combined"])
     save_frame(direction, "aspi_direction_metrics", "Return direction classification metrics by horizon.")
-    print(f"wrote aspi_direction_metrics.parquet ({len(direction)} rows)")
+    print(f"wrote aspi_direction_metrics.parquet ({len(direction)} rows)", flush=True)
 
 
 def run_direction_analysis(data, event_dates, splits, combined_cols, k=10):

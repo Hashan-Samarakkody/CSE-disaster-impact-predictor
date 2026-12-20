@@ -37,15 +37,17 @@ def test_ledger_rmse_matches_grid():
 
 
 def test_ridge_5session_realtime_k10_rmse():
-    """Spot check: ridge, h=5, real_time, k=10 RMSE must be 2.972923 (from grid)."""
+    """Spot check: ridge, h=5, real_time, k=10 RMSE must be 2.771053 (R7-T7 grid with
+    imputation inside pipeline). Value changed from 2.972923 (pre-T7) because SimpleImputer
+    is now fitted on each inner training split rather than on the outer training fold."""
     grid = pd.read_parquet(artifact_file("aspi_grid_metrics.parquet"))
     row = grid[
         (grid["horizon"] == 5) & (grid["info_set"] == "real_time") &
         (grid["k"] == 10) & (grid["model"] == "ridge")
     ]
     assert len(row) == 1, "Missing spec: ridge h=5 real_time k=10"
-    assert abs(float(row["rmse"].iloc[0]) - 2.972923) < 1e-4, (
-        f"Expected RMSE 2.972923, got {float(row['rmse'].iloc[0]):.6f}"
+    assert abs(float(row["rmse"].iloc[0]) - 2.771053) < 1e-4, (
+        f"Expected RMSE 2.771053, got {float(row['rmse'].iloc[0]):.6f}"
     )
 
 
