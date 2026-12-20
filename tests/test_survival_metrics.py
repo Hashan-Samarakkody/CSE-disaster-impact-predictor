@@ -57,8 +57,10 @@ def test_brier_reports_every_requested_time(censored_sample):
     s = np.full((len(d), len(PROB_TIMES)), 0.5)
     out = integrated_brier_score(d, e, s)
     assert set(out["brier_by_time"]) == set(map(float, PROB_TIMES))
-    assert out["integrated_brier_score"] == pytest.approx(
-        np.mean(list(out["brier_by_time"].values())))
+    times_sorted = sorted(out["brier_by_time"].keys())
+    vals_sorted = [out["brier_by_time"][t] for t in times_sorted]
+    expected_trapz = np.trapezoid(vals_sorted, times_sorted) / (times_sorted[-1] - times_sorted[0])
+    assert out["integrated_brier_score"] == pytest.approx(expected_trapz, rel=1e-5)
 
 
 def test_calibration_gap_is_small_for_a_correct_curve(censored_sample):

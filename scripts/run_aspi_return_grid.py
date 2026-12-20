@@ -6,6 +6,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 import warnings
 from pathlib import Path
 
@@ -79,10 +80,9 @@ _SELECTOR_CACHE = Path(tempfile.mkdtemp(prefix="y1_selector_cache_"))
 # inner CV
 
 def purged_inner_splits(dates, label_end, n_splits=3):
-    """Purged temporal inner CV (`notebooks/_shared.purged_inner_cv`'s rule), but
-    degrading the way protocol section 1.7 requires instead of reverting to an unpurged
-    split: try `n_splits`, then fewer, and return `[]` (caller uses fixed defaults) if
-    even 2 splits cannot survive the purge. Leakage protection is never removed."""
+    """Purged temporal inner CV: try `n_splits`, then fewer, return `[]` (caller uses
+    fixed defaults) if even 2 splits cannot survive the purge. Leakage protection is
+    never removed (protocol section 1.7). Identical to src.training.inner_cv.purged_inner_splits."""
     from sklearn.model_selection import TimeSeriesSplit
 
     n = len(dates)
@@ -108,14 +108,20 @@ def purged_inner_splits(dates, label_end, n_splits=3):
 
 def _pipeline(steps):
     from joblib import Memory
+    from sklearn.impute import SimpleImputer
 
-    return Pipeline(steps, memory=Memory(location=str(_SELECTOR_CACHE), verbose=0))
+    # SimpleImputer is always the first step — fitted on each inner training split during
+    # inner CV, and on the full outer training fold for the final fit. This ensures no
+    # outer training median leaks into inner CV splits (R7-T7).
+    si = SimpleImputer(strategy="median", keep_empty_features=True)
+    si.set_output(transform="pandas")  # preserve DataFrame column names for CollinearityRFTopK
+    impute = ("impute", si)
+    return Pipeline([impute] + steps, memory=Memory(location=str(_SELECTOR_CACHE), verbose=0))
 
 
 def build_search(name, k, cv_splits):
-    """(estimator, needs_fit_with_grid). Selection is NESTED inside the inner CV
-    (`CollinearityRFTopK` is a pipeline step), so the selector refits on every inner
-    split and every hyperparameter candidate."""
+    """(estimator, needs_fit_with_grid). Imputation + selection nested inside inner CV
+    so no outer training statistics leak into inner validation splits."""
     sel = CollinearityRFTopK(k=k, random_state=RANDOM_STATE)
     if name == "ridge":
         pipe = _pipeline([("sel", sel), ("scale", StandardScaler()), ("model", Ridge())])
@@ -194,19 +200,19 @@ def main():
     # A cache written under a different HORIZONS is stale, not reusable (T4 added h=1).
     if cached is not None and all(str(h) in cached.columns for h in HORIZONS):
         expected = {h: cached[str(h)].to_numpy(float) for h in HORIZONS}
-        print(f"Stage A: reusing {cache.name}")
+        print(f"Stage A: reusing {cache.name}", flush=True)
     else:
         if cached is not None:
             missing = [h for h in HORIZONS if str(h) not in cached.columns]
-            print(f"Stage A: {cache.name} lacks horizons {missing}; refitting")
-        print("Stage A: fitting per-event normal-market expected-return models ...")
+            print(f"Stage A: {cache.name} lacks horizons {missing}; refitting", flush=True)
+        print("Stage A: fitting per-event normal-market expected-return models ...", flush=True)
         expected = stage_a_expected_returns(market_feats, positions, HORIZONS)
         pd.DataFrame({str(h): expected[h] for h in HORIZONS}).to_parquet(cache, index=False)
     for h in HORIZONS:
-        print(f"  h={h:2d}: {np.isfinite(expected[h]).sum()}/{len(expected[h])} events with an estimate")
+        print(f"  h={h:2d}: {np.isfinite(expected[h]).sum()}/{len(expected[h])} events with an estimate", flush=True)
 
     splits = list(generate_walk_forward_splits(len(data), TRAIN_WINDOW, TEST_WINDOW, STEP))
-    print(f"{len(splits)} outer folds, train={TRAIN_WINDOW} test={TEST_WINDOW} step={STEP}")
+    print(f"{len(splits)} outer folds, train={TRAIN_WINDOW} test={TEST_WINDOW} step={STEP}", flush=True)
 
     oof_rows, stability_rows = [], []
 
@@ -221,7 +227,7 @@ def main():
             tr = purged.train_index[y_all.iloc[purged.train_index].notna().to_numpy()]
             te = split.test_index[y_all.iloc[split.test_index].notna().to_numpy()]
             if len(tr) < 10 or len(te) == 0:
-                print(f"  h={h} fold {fold_i}: skipped (train={len(tr)} test={len(te)})")
+                print(f"  h={h} fold {fold_i}: skipped (train={len(tr)} test={len(te)})", flush=True)
                 continue
 
             y_tr, y_te = y_all.iloc[tr].to_numpy(float), y_all.iloc[te].to_numpy(float)
@@ -251,10 +257,7 @@ def main():
                         continue
                     tr_rows, y_fit = tr[keep], y_tr[keep]
 
-                X_tr_raw, X_te_raw = data.loc[tr_rows, cols], data.loc[te, cols]
-                X_tr, X_te = median_impute_from_train(
-                    X_tr_raw, X_te_raw, cols=[c for c in MEDIAN_IMPUTE_COLS if c in cols])
-                X_tr, X_te = X_tr.fillna(0.0), X_te.fillna(0.0)
+                X_tr, X_te = data.loc[tr_rows, cols], data.loc[te, cols]
 
                 if residual:
                     fit_target = y_fit - exp_h[tr_rows]  # Stage B learns the disaster residual
@@ -272,7 +275,13 @@ def main():
                     if k > len(cols):
                         continue
                     # Fold-level selection record (train rows only) for the stability table.
-                    selector = CollinearityRFTopK(k=k, random_state=RANDOM_STATE).fit(X_tr, fit_target)
+                    # Impute X_tr with its own median to match what the pipeline's
+                    # SimpleImputer will do when fitted on the same training rows.
+                    from sklearn.impute import SimpleImputer as _SI
+                    X_tr_imp = pd.DataFrame(
+                        _SI(strategy="median", keep_empty_features=True).fit_transform(X_tr),
+                        columns=X_tr.columns, index=X_tr.index)
+                    selector = CollinearityRFTopK(k=k, random_state=RANDOM_STATE).fit(X_tr_imp, fit_target)
                     for rank, feat in enumerate(selector.selected_, start=1):
                         stability_rows.append({"horizon": h, "info_set": info, "k": k,
                                                "fold": fold_i, "feature": feat, "rank": rank})
@@ -287,11 +296,12 @@ def main():
                                              "row": int(row), "y_true": y_te[j],
                                              "y_pred": float(pred[j])})
             print(f"  h={h:2d} fold {fold_i}: train={len(tr)} test={len(te)} "
-                  f"inner_splits={len(cv_splits) if cv_splits else 'defaults'}")
+                  f"inner_splits={len(cv_splits) if cv_splits else 'defaults'} "
+                  f"[{time.strftime('%H:%M:%S')}]", flush=True)
 
     oof = pd.DataFrame(oof_rows)
     save_frame(oof, "aspi_grid_predictions", "Out-of-fold predictions for every return grid configuration.")
-    print(f"\nwrote aspi_grid_predictions.parquet ({len(oof)} rows)")
+    print(f"\nwrote aspi_grid_predictions.parquet ({len(oof)} rows)", flush=True)
 
     # metrics + verdicts
     metrics, verdicts = [], []
@@ -365,14 +375,15 @@ def main():
     exploratory = vt[~vt["confirmatory"]] if len(vt) else vt
     save_frame(primary, "aspi_grid_verdicts", "Confirmatory comparisons only; Holm applied to this family alone.")
     save_frame(exploratory, "aspi_grid_verdicts_exploratory", "Non-confirmatory comparisons, never Holm corrected with the primary family.")
-    print(f"wrote aspi_grid_metrics.parquet ({len(mt)} configs)")
+    print(f"wrote aspi_grid_metrics.parquet ({len(mt)} configs)", flush=True)
     print(f"wrote aspi_grid_verdicts.parquet: CONFIRMATORY family of {len(primary)} "
           f"comparisons (h={CONFIRMATORY_HORIZON}, {CONFIRMATORY_INFO_SETS}, "
           f"k={CONFIRMATORY_CAPACITY}, {CONFIRMATORY_MODELS}), "
           f"{int(primary['boot_beats'].sum()) if len(primary) else 0} with a CI excluding zero, "
-          f"{int(primary['holm_significant'].sum()) if len(primary) else 0} surviving Holm")
+          f"{int(primary['holm_significant'].sum()) if len(primary) else 0} surviving Holm",
+          flush=True)
     print(f"wrote aspi_grid_verdicts_exploratory.parquet ({len(exploratory)} comparisons, "
-          f"never corrected jointly with the confirmatory family)")
+          f"never corrected jointly with the confirmatory family)", flush=True)
 
     # feature stability
     st = pd.DataFrame(stability_rows)
@@ -385,12 +396,12 @@ def main():
     stab.sort_values(["horizon", "info_set", "k", "selection_frequency", "mean_rank"],
                      ascending=[True, True, True, False, True], inplace=True)
     save_frame(stab, "aspi_grid_feature_stability", "How often each feature was selected across folds.")
-    print(f"wrote aspi_grid_feature_stability.parquet ({len(stab)} rows)")
+    print(f"wrote aspi_grid_feature_stability.parquet ({len(stab)} rows)", flush=True)
 
     # direction (secondary)
     direction = run_direction_analysis(data, event_dates, splits, sets["combined"])
     save_frame(direction, "aspi_direction_metrics", "Return direction classification metrics by horizon.")
-    print(f"wrote aspi_direction_metrics.parquet ({len(direction)} rows)")
+    print(f"wrote aspi_direction_metrics.parquet ({len(direction)} rows)", flush=True)
 
 
 def run_direction_analysis(data, event_dates, splits, combined_cols, k=10):

@@ -25,7 +25,6 @@ from src.config.settings import (  # noqa: E402
     RANDOM_STATE, RAW_DATA_DIR, TARGET_BOUNDS, TARGET_COLS,
     TARGET_LABEL_END_DATE_COL, assert_no_target_leakage, clip_to_bounds,
     ensure_output_directories)
-from src.training.inner_cv import purged_inner_cv  # noqa: E402
 from src.training.walk_forward import (  # noqa: E402
     MEDIAN_IMPUTE_COLS, median_impute_from_train)
 from src.utils.artifact_store import (  # noqa: E402
@@ -41,7 +40,7 @@ __all__ = [
     "CSE_MARKET_INDICES_FILE", "EMDAT_DISASTERS_FILE",
     "RANDOM_STATE", "TARGET_COLS", "TARGET_BOUNDS", "clip_to_bounds",
     "NON_FEATURE_COLS", "assert_no_target_leakage",
-    "TARGET_LABEL_END_DATE_COL", "LABEL_END_DATE_COL", "purged_inner_cv",
+    "TARGET_LABEL_END_DATE_COL", "LABEL_END_DATE_COL",
     "MEDIAN_IMPUTE_COLS", "median_impute_from_train",
     "artifact_file", "save_frame", "load_frame", "save_object", "load_object",
     "save_json", "load_json", "artifact_status",
