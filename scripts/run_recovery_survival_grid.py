@@ -17,7 +17,6 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.evaluation.collinearity import CollinearityRFTopK
 from src.evaluation.survival_metrics import (PROB_TIMES, cluster_bootstrap_ci,
                                              harrell_c_index, integrated_brier_score,
                                              probability_calibration,
@@ -109,8 +108,32 @@ def km_curve(durations, observed, n_rows):
 
 # main
 
+def _concordance_rank(X_tr: pd.DataFrame, y_tr, obs_tr):
+    """Rank feature columns by univariate Harrell c-index on training data.
+
+    Uses the larger of c and 1-c (direction-agnostic) so a feature that predicts
+    *shorter* duration is ranked equally to one that predicts *longer* duration.
+    Avoids RF importance on censored duration, which is biased when censoring is high.
+    """
+    scores = []
+    for col in X_tr.columns:
+        x = X_tr[col].to_numpy(float)
+        c = harrell_c_index(y_tr, obs_tr, x)
+        scores.append(max(c, 1.0 - c))
+    order = np.argsort(scores)[::-1]
+    return X_tr.columns.to_numpy()[order]
+
+
 def main(exclude_competing: bool = False):
     """Fit the recovery grid.
+
+    Landmark cohort: only events where a post-event drawdown occurred (Rachev A4).
+    No-drawdown events are excluded entirely — their duration=0 is a structural
+    zero, not ordinary censoring, and cannot be modelled by AFT/Cox.
+
+    Feature selection uses concordance-based ranking (Rachev A5): univariate
+    Harrell c-index on the training fold rather than RF importance on the raw
+    (censored) duration, which is biased when censoring is non-negligible.
 
     `exclude_competing` drops the events censored by a subsequent qualifying disaster, so
     the competing-risks treatment and the drop-them treatment can be compared (T2). Its
@@ -118,10 +141,17 @@ def main(exclude_competing: bool = False):
     """
     suffix = "_excl_competing" if exclude_competing else ""
     data = pd.read_parquet(artifact_file("dataset.parquet")).reset_index(drop=True)
+
+    # Landmark restriction (A4): restrict survival cohort to drawdown events only.
+    n_total = len(data)
+    data = data[data["Y3_drawdown_occurred"]].reset_index(drop=True)
+    print(f"Landmark cohort: {len(data)} drawdown events "
+          f"(excluded {n_total - len(data)} no-drawdown events)", flush=True)
+
     if exclude_competing:
         keep = data["Y3_censor_reason"] != "next_disaster"
         print(f"SENSITIVITY RUN: dropping {int((~keep).sum())} events censored by a "
-              f"subsequent qualifying disaster")
+              f"subsequent qualifying disaster", flush=True)
         data = data[keep].reset_index(drop=True)
     feature_cols = json.loads((artifact_file("feature_spec.json")).read_text())["FEATURE_COLS"]
     event_dates = pd.to_datetime(data["event_date"])
@@ -132,8 +162,8 @@ def main(exclude_competing: bool = False):
     event_codes = competing_risk_codes(observed, data["Y3_censor_reason"])
 
     print(f"{len(data)} events | {observed.sum()} observed recoveries | "
-          f"{(~observed).sum()} censored | {drawdown.sum()} with a post-event drawdown")
-    print("censor reasons:", data["Y3_censor_reason"].value_counts().to_dict())
+          f"{(~observed).sum()} censored", flush=True)
+    print("censor reasons:", data["Y3_censor_reason"].value_counts().to_dict(), flush=True)
 
     splits = list(generate_walk_forward_splits(len(data), TRAIN_WINDOW, TEST_WINDOW, STEP))
     rows = []
@@ -168,11 +198,15 @@ def main(exclude_competing: bool = False):
         preds["train_median_baseline"] = np.tile(
             (TIME_GRID < med).astype(float), (len(te), 1))
 
+        # Concordance-based feature ranking (A5): rank by univariate c-index on
+        # training duration, then slice top-k. Censoring-aware; avoids RF importance
+        # on raw censored duration which is biased under non-negligible censoring.
+        ranked_cols = _concordance_rank(X_tr, y_tr, obs_tr)
         for k in (5, 10, 20):
             if k > len(feature_cols):
                 continue
-            sel = CollinearityRFTopK(k=k, random_state=RANDOM_STATE).fit(X_tr, y_tr)
-            Xs_tr, Xs_te = sel.transform(X_tr), sel.transform(X_te)
+            top_k = ranked_cols[:k]
+            Xs_tr, Xs_te = X_tr[top_k], X_te[top_k]
 
             for kind in ("weibull", "lognormal"):
                 m = fit_aft(kind, Xs_tr, y_tr, obs_tr)
@@ -210,7 +244,7 @@ def main(exclude_competing: bool = False):
                     rec[f"P_T_le_{int(t)}"] = 1.0 - s
                 rec["_surv"] = [float(v) for v in np.interp(PROB_TIMES, TIME_GRID, surv[j])]
                 rows.append(rec)
-        print(f"  fold {fold_i}: train={len(tr)} test={len(te)} models={len(preds)}")
+        print(f"  fold {fold_i}: train={len(tr)} test={len(te)} models={len(preds)}", flush=True)
 
     oof = pd.DataFrame(rows)
     surv_mat = np.vstack(oof.pop("_surv").to_numpy())

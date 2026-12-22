@@ -1,0 +1,13 @@
+table_id,table_description,script,artifact,notes
+Table 4,Return grid metrics (RMSE / MAE / pooled-R2 by horizon/info-set/k/model),scripts/run_aspi_return_grid.py,artifacts/tables/aspi_grid_metrics.parquet,470 configurations; confirmatory flag pre-declared in docs/audit.md Part 8.4
+Table 5,Bootstrap verdicts (confirmatory family; Holm-corrected p-values),scripts/run_aspi_return_grid.py,artifacts/tables/aspi_grid_verdicts.parquet,24 confirmatory comparisons; 0 surviving Holm after R7-T7 grid rerun
+Table 5 (exploratory),Bootstrap verdicts exploratory family (not Holm-corrected),scripts/run_aspi_return_grid.py,artifacts/tables/aspi_grid_verdicts_exploratory.parquet,1776 comparisons; never corrected jointly with confirmatory family
+Table 6,Direction classification: AUC / Brier / logistic calibration slope+intercept,scripts/build_direction_predictions.py,artifacts/tables/aspi_direction_predictions.parquet,Logistic slope 0.464 / intercept 0.562 (R7-T3 fix; was OLS 0.086)
+Table 7,Direction permutation test results (full-refit),scripts/run_direction_permutation_test.py,artifacts/tables/aspi_direction_permutation_refit.parquet,SHA-256 seeds; episode-level permutation (38 episodes); plus-one p-value (R7-T2)
+Table 8,Survival IBS (trapezoidal; training-fold G),scripts/run_recovery_survival_grid.py,artifacts/tables/recovery_grid_predictions.parquet,Trapezoidal IBS: 0.203 KM baseline / 0.331 two-stage lognormal k=20 (R7-T4 fix)
+Table 9,Placebo randomization test (return and volume),scripts/placebo_randomization_test.py,artifacts/tables/placebo_return_results.parquet,66-event return set / 74-event volume set; MIN_ESTIMATION_ROWS=60 (R7-T6)
+Prediction ledger,Canonical prediction export (all folds / all configs),scripts/build_prediction_ledger.py,artifacts/tables/prediction_ledger.parquet,0/470 ledger-grid mismatches; provenance columns added (R7-T1)
+Ledger reconciliation,RMSE diff between ledger and grid for every specification,scripts/build_prediction_ledger.py,artifacts/tables/ledger_reconciliation.csv,Max |diff| < 1e-6 after R7-T1; was 150/465 mismatches pre-R7
+Label overlap,Connected components of held-out label windows,scripts/compute_label_overlap.py,artifacts/tables/r7_label_overlap.parquet,39/38/33 components for Y1-5D/Y1-10D/Y3; largest 2/2/3 (R7-T8)
+Feature stability,Selection frequency and mean rank per feature across folds,scripts/run_aspi_return_grid.py,artifacts/tables/aspi_grid_feature_stability.parquet,1804 rows; produced in same run as Table 4
+Direction metrics,Return direction classification metrics by horizon (secondary),scripts/run_aspi_return_grid.py,artifacts/tables/aspi_direction_metrics.parquet,10 rows; pooled AUC / balanced accuracy by horizon
