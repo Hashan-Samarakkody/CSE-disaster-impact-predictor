@@ -1,11 +1,11 @@
 {
-  "written_utc": "2026-09-22T06:23:36.765611+00:00",
+  "written_utc": "2026-12-22T03:13:03+00:00",
   "python": "3.12.10",
   "platform": "Windows-11-10.0.26200-SP0",
   "versions": {
     "numpy": "2.2.6",
     "pandas": "2.2.2",
-    "sklearn": "1.5.2",
+    "sklearn": "1.9.1",
     "xgboost": "3.4.1",
     "torch": "not installed",
     "statsmodels": "0.14.4",
@@ -15,7 +15,7 @@
     "yfinance": "1.6.0"
   },
   "artifact": "recovery_category_metrics",
-  "rows": 16,
+  "rows": 9,
   "columns": [
     "category",
     "model",
@@ -28,5 +28,5 @@
     "balanced_accuracy",
     "beats_chance"
   ],
-  "note": "Metrics for the pre-specified recovery category. Sidecar backfilled from the file's own modification time after the 2026-09-22 run; the artifact itself was not rewritten."
+  "note": "Metrics for the pre-specified recovery category."
 }

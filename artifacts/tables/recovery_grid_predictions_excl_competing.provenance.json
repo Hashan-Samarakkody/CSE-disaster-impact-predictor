@@ -1,11 +1,11 @@
 {
-  "written_utc": "2026-09-22T06:24:25.227722+00:00",
+  "written_utc": "2026-12-22T03:13:15+00:00",
   "python": "3.12.10",
   "platform": "Windows-11-10.0.26200-SP0",
   "versions": {
     "numpy": "2.2.6",
     "pandas": "2.2.2",
-    "sklearn": "1.5.2",
+    "sklearn": "1.9.1",
     "xgboost": "3.4.1",
     "torch": "not installed",
     "statsmodels": "0.14.4",
@@ -15,7 +15,7 @@
     "yfinance": "1.6.0"
   },
   "artifact": "recovery_grid_predictions_excl_competing",
-  "rows": 480,
+  "rows": 90,
   "columns": [
     "fold",
     "row",
@@ -30,5 +30,5 @@
     "P_T_le_60",
     "P_T_le_90"
   ],
-  "note": "Out-of-fold survival predictions. Sensitivity run excluding events censored by a subsequent disaster. Sidecar backfilled from the file's own modification time after the 2026-09-22 run; the artifact itself was not rewritten."
+  "note": "Out-of-fold survival predictions. Sensitivity run excluding events censored by a subsequent disaster."
 }
