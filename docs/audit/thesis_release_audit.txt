@@ -1,0 +1,12 @@
+﻿PDF pages: 119
+Candidate release audit:
+  CHECK: Abstract missing candidate return reference p: .717
+  CHECK: Abstract missing candidate turnover reference p: .719
+  CHECK: Abstract missing candidate best concordance: 0.658
+  CHECK: Abstract missing candidate direction adjusted reference p: .010
+  CHECK: REVIEW old return placebo p: PDF pages 2, 11, 43, 67
+  CHECK: REVIEW old turnover placebo p: PDF pages 2, 11, 67
+  CHECK: REVIEW old survival best C: PDF pages 2, 45, 53, 67
+  CHECK: REVIEW old direction Holm p: PDF pages 2, 11, 46, 67, 95
+  CHECK: REVIEW old release commit: PDF pages 41, 92, 94, 101
+  CHECK: Expected release commit 54491b2 not present

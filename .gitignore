@@ -29,3 +29,6 @@ secrets.*
 *.log
 notebooks/err_*.txt
 notebooks/nb_err.txt
+
+# Separate audit environment (RC-03): PyMuPDF must not enter the frozen study env
+.venv-audit/

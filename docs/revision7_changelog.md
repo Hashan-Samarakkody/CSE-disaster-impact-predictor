@@ -326,12 +326,55 @@ RC-01 retires this implementation in favour of `run_landmark_recovery.py`, so th
 discrepancy is **recorded here and left uncorrected** rather than fixed in a script
 scheduled for `scripts/superseded/`.
 
+## Does the 52-vs-51 cohort difference change anything? No.
+
+`scripts/check_landmark_cohort_rule.py` recomputes the drawdown-entry session d and the
+competing-event session t_next for all 74 events and applies the rule the thesis states
+in Chapter 4.3. Exactly one event is excluded:
+
+| Event | Date | Drawdown entry d | Next disaster t_next |
+|---|---|---|---|
+| 49 | 2019-11-29 | session 5 | session 2 |
+
+The next qualifying disaster arrives at session 2, before this event's drawdown entry at
+session 5, so no part of its recovery is attributable to it. Applying the rule gives
+**51**, matching the thesis exactly.
+
+Its effect on every reported held-out metric is **exactly zero** to four decimal places,
+for all nine specifications — ΔC = 0.0000 and ΔIBS = 0.0000 throughout. The reason is
+structural, not coincidental: the event is censored at session 2, so it is neither a
+recovery nor at risk at the first evaluation time (t = 10). It therefore contributes no
+comparable pair to Harrell's C and no IPCW weight to any Brier term.
+
+Caveat: the models were **not** refitted. Event 49 also appears in training folds, where
+it enters the fitted AFT parameters and the training-fold Kaplan-Meier baseline, so the
+true effect of the rule is not identically zero — only its effect on the scored sample
+is. The scored held-out count falls from 20 to 19.
+
+This is why the discrepancy is recorded rather than corrected here: no reported number
+moves, and RC-01 retires this implementation.
+
 ## RC-03 — reviewer audit tools
 
 `tools/audit/thesis_release_audit.py` and `tools/audit/conference_release_audit.py` are
 the reviewer's scripts, committed unchanged, with `tools/audit/README.md`. They need
-PyMuPDF, which is deliberately **not** added to the frozen study environment; their
-`--self-test` has therefore not been run in this checkout.
+PyMuPDF, which is deliberately **not** added to the frozen study environment. They run
+from a separate `.venv-audit` (git-ignored); both `--self-test` suites pass there.
+
+Run against the submitted PDFs, they independently reproduce the reviewer's A1 finding.
+Outputs are saved under `docs/audit/`.
+
+`Samarakkodi_Thesis_v4.pdf` (119 pages): declares commit **5150472**, not 54491b2;
+its abstract carries none of the four candidate values (.717, .719, 0.658, .010); and
+all five stale values are present — old return placebo p on pp. 2, 11, 43, 67; old
+turnover placebo p on pp. 2, 11, 67; old survival C = .566 on pp. 2, 45, 53, 67; old
+direction Holm p on pp. 2, 11, 46, 67, 95; old commit on pp. 41, 92, 94, 101.
+
+`SCSE2027_Paper.pdf`: contains all four candidate values, so it is the newer document —
+the version split the reviewer describes. Its own defects are confirmed: embedded body
+fonts are Liberation Serif rather than Times New Roman, the generic IEEE copyright
+placeholder is present, the mixed-sample Table III issue is flagged on page 3, and both
+forbidden phrases ("when every onset is known", "resolves the disagreement") appear.
 
 ## Not done in this checkout
 
