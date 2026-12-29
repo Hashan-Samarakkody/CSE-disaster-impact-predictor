@@ -143,16 +143,20 @@ def main(exclude_competing: bool = False):
     data = pd.read_parquet(artifact_file("dataset.parquet")).reset_index(drop=True)
 
     # Landmark restriction (A4): restrict survival cohort to drawdown events only.
+    # dataset_row keeps each cohort member's index in the full dataset, so every
+    # exported prediction still names the event it was scored on.
     n_total = len(data)
-    data = data[data["Y3_drawdown_occurred"]].reset_index(drop=True)
+    dataset_row = np.flatnonzero(data["Y3_drawdown_occurred"].to_numpy(bool))
+    data = data.loc[dataset_row].reset_index(drop=True)
     print(f"Landmark cohort: {len(data)} drawdown events "
           f"(excluded {n_total - len(data)} no-drawdown events)", flush=True)
 
     if exclude_competing:
-        keep = data["Y3_censor_reason"] != "next_disaster"
+        keep = (data["Y3_censor_reason"] != "next_disaster").to_numpy(bool)
         print(f"SENSITIVITY RUN: dropping {int((~keep).sum())} events censored by a "
               f"subsequent qualifying disaster", flush=True)
-        data = data[keep].reset_index(drop=True)
+        dataset_row = dataset_row[keep]
+        data = data.loc[keep].reset_index(drop=True)
     feature_cols = json.loads((artifact_file("feature_spec.json")).read_text())["FEATURE_COLS"]
     event_dates = pd.to_datetime(data["event_date"])
     y = data["Y3_ASPI_Recovery_Time"].to_numpy(float)
@@ -235,7 +239,8 @@ def main(exclude_competing: bool = False):
         for name, surv in preds.items():
             median = _median_from_curve(surv)
             for j, row in enumerate(te):
-                rec = {"fold": fold_i, "row": int(row), "model": name,
+                rec = {"fold": fold_i, "row": int(dataset_row[row]),
+                       "cohort_row": int(row), "model": name,
                        "duration": float(y[row]), "event_observed": bool(observed[row]),
                        "drawdown_occurred": bool(drawdown[row]),
                        "pred_median": float(median[j])}
@@ -261,7 +266,7 @@ def main(exclude_competing: bool = False):
         d = g["duration"].to_numpy(float)
         e = g["event_observed"].to_numpy(bool)
         p = g["pred_median"].to_numpy(float)
-        cl = episodes_all[g["row"].to_numpy()]
+        cl = episodes_all[g["cohort_row"].to_numpy()]
 
         c = harrell_c_index(d, e, p)
         lo, hi, draws = cluster_bootstrap_ci(lambda i: harrell_c_index(d[i], e[i], p[i]),
@@ -330,7 +335,7 @@ def recovery_categories(oof, episodes_all, threshold=20):
             continue
         prob = g[col].to_numpy(float)
         pred = (prob >= 0.5).astype(int)
-        cl = episodes_all[g["row"].to_numpy()]
+        cl = episodes_all[g["cohort_row"].to_numpy()]
         auc = roc_auc_score(label, prob)
         lo, hi = cluster_bootstrap_ci(
             lambda i: (roc_auc_score(label[i], prob[i])

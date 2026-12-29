@@ -111,8 +111,12 @@ def test_y3_concordance_verdicts_match_their_own_intervals():
     verdict string drifting away from the interval that produced it rather than pinning
     a particular finding."""
     m = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
-    # 15 original configurations plus the Aalen-Johansen competing-risks arm (T2).
-    assert len(m) == 16
+    # 9 under the landmark estimand (R7-T5): 3 baselines + Weibull/log-normal AFT
+    # at k in {5, 10, 20}. Was 16 before the cohort was restricted to drawdown
+    # events: the six two_stage_* arms modelled P(drawdown) x AFT, which is not
+    # estimable once every cohort member is in drawdown by construction, and the
+    # Cox arm needs COX_MIN_EVENTS recoveries the smaller cohort no longer supplies.
+    assert len(m) == 9
     assert "aalen_johansen_competing_risks" in set(m["model"])
     assert m["c_index"].between(0.0, 1.0).all()
     assert (m["c_index_ci_low"] <= m["c_index"]).all()

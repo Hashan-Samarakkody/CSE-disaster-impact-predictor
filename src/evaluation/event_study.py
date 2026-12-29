@@ -291,15 +291,25 @@ def corrado_rank_t(panel: AbnormalPanel, upto_k: int, start: Optional[int] = Non
         return np.nan, np.nan
 
     n_events, n_sessions = panel.abnormal.shape
+    # Event times k <= 0 are the same calendar sessions as the last estimation
+    # residuals, so concatenating the whole event window would rank them twice.
+    pre = panel.event_time <= 0
+    n_overlap = int(pre.sum())
     centred = np.full((n_events, n_sessions), np.nan)
     for i in range(n_events):
-        observations = np.concatenate([panel.estimation_residuals[i].to_numpy(),
-                                       panel.abnormal[i]])
+        est = panel.estimation_residuals[i].to_numpy()
+        split = len(est) - n_overlap
+        if not np.allclose(est[split:], panel.abnormal[i][pre], equal_nan=True):
+            raise ValueError(
+                f"event {i}: k<=0 abnormal values differ from the matching estimation "
+                "residuals, so the rank window cannot be de-duplicated by position")
+        observations = np.concatenate([est, panel.abnormal[i][~pre]])
         finite = np.isfinite(observations)
         ranks = np.full(len(observations), np.nan)
         ranks[finite] = pd.Series(observations[finite]).rank().to_numpy()
         expected = (finite.sum() + 1) / 2.0
-        centred[i] = (ranks[-n_sessions:] - expected)
+        centred[i, pre] = ranks[split:len(est)] - expected
+        centred[i, ~pre] = ranks[len(est):] - expected
 
     # The null standard deviation is estimated across the whole window, per Corrado.
     daily_mean = np.nanmean(centred, axis=0)

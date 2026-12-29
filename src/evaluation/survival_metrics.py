@@ -23,14 +23,19 @@ def harrell_c_index(durations, event_observed, predicted_duration) -> float:
 
 
 def km_censoring_survival(durations, event_observed):
-    """Kaplan-Meier estimate of G(t) = P(censoring time > t) from training-fold data.
+    """Kaplan-Meier estimate of the censoring distribution from training-fold data.
 
-    Fit by flipping the event indicator. Returns a callable t -> G(t) using
-    left limits G(t-) = P(C >= t) (pre-jump value at t), so IPCW weights for
-    events at exactly t use the probability of censoring BEFORE t.
+    Fit by flipping the event indicator. Returns a callable G(t, left=True):
 
-    Returns NaN (not 0) when G(t) = 0 — the caller must handle unavailable weights.
-    No floor is applied; observations with G=0 are excluded from Brier sums.
+      left=True  -> G(t-) = P(C >= t), the pre-jump value, for an event observed at t
+      left=False -> G(t)  = P(C > t), for a subject still event-free at t
+
+    The two differ exactly when a censoring time equals t, which on an integer
+    session grid is common; using the left limit for both understates the at-risk
+    weight (Graf et al., 1999).
+
+    Returns NaN (not 0) where G = 0 — the caller must handle unavailable weights.
+    No floor is applied.
     """
     from lifelines import KaplanMeierFitter
 
@@ -38,14 +43,12 @@ def km_censoring_survival(durations, event_observed):
     evt = ~np.asarray(event_observed, bool)  # flip: censoring events
     km = KaplanMeierFitter().fit(dur, event_observed=evt)
 
-    def G(t):
+    def G(t, left=True):
         t_arr = np.atleast_1d(np.asarray(t, float))
-        # Left limit: G(t-) = predict at t - epsilon (use t - 1e-9 for continuity)
-        t_left = np.where(t_arr > 0, t_arr - 1e-9, t_arr)
-        vals = np.atleast_1d(np.asarray(km.predict(t_left), dtype=float))
-        # Return nan where G=0 so callers can exclude those observations
-        vals = np.where(vals <= 0, np.nan, vals)
-        return vals
+        if left:
+            t_arr = np.where(t_arr > 0, t_arr - 1e-9, t_arr)
+        vals = np.atleast_1d(np.asarray(km.predict(t_arr), dtype=float))
+        return np.where(vals <= 0, np.nan, vals)
 
     return G
 
@@ -62,6 +65,7 @@ def integrated_brier_score(
     G_fn=None,
     train_durations=None,
     train_event_observed=None,
+    allow_missing_weights=False,
 ):
     """IPCW Brier score — trapezoidal time-average (Graf et al., 1999).
 
@@ -76,6 +80,8 @@ def integrated_brier_score(
            (deprecated; raises a warning).
     train_durations, train_event_observed : training-fold data for fitting G when
            G_fn is None.
+    allow_missing_weights : if False (default) raise when an observation that must
+           carry a weight has G = 0, rather than silently dropping it (positivity).
 
     Returns
     -------
@@ -83,6 +89,7 @@ def integrated_brier_score(
       brier_by_time      : {t: Brier score}
       integrated_brier_score : trapezoidal average over [min(times), max(times)]
       n_contributing     : {t: number of observations with finite G weight}
+      n_dropped          : {t: number needing a weight the censoring curve cannot give}
       times_used         : list of times
     """
     import warnings as _warnings
@@ -106,25 +113,34 @@ def integrated_brier_score(
 
     per_time = []
     n_contributing = {}
+    n_dropped = {}
 
     for j, t in enumerate(times_arr):
         recovered_by_t = e & (d <= t)
         at_risk = d > t
 
-        g_at_t = float(G_fn(np.atleast_1d(np.array([t])))[0])
+        # G(t) for subjects event-free at t, G(T-) for an event observed at T.
+        # The two differ whenever a censoring time equals t.
+        g_at_t = float(G_fn(np.array([t]), left=False)[0])
+        g_event_left = G_fn(d, left=True)
 
         w = np.full(len(d), np.nan)
-        # Events recovered before t: weight = 1 / G(T_i-)
-        g_event_left = G_fn(d)  # G(T_i-) for all observations
         valid_event = recovered_by_t & np.isfinite(g_event_left) & (g_event_left > 0)
         w[valid_event] = 1.0 / g_event_left[valid_event]
-
-        # At-risk (not yet recovered, not censored): weight = 1 / G(t)
         if np.isfinite(g_at_t) and g_at_t > 0:
             w[at_risk] = 1.0 / g_at_t
 
-        finite_mask = np.isfinite(w)
-        n_fin = int(finite_mask.sum())
+        # Positivity: every recovered-or-at-risk row must carry a weight.
+        needed = recovered_by_t | at_risk
+        dropped = int(np.sum(needed & ~np.isfinite(w)))
+        n_dropped[float(t)] = dropped
+        if dropped and not allow_missing_weights:
+            raise ValueError(
+                f"integrated_brier_score: {dropped} observation(s) at t={t} need an "
+                "IPCW weight the training censoring curve cannot supply (G = 0). "
+                "Shorten the horizon or pass allow_missing_weights=True.")
+
+        n_fin = int(np.isfinite(w).sum())
         n_contributing[float(t)] = n_fin
 
         if n_fin == 0:
@@ -152,6 +168,7 @@ def integrated_brier_score(
         "brier_by_time": dict(zip(map(float, times_arr), per_time)),
         "integrated_brier_score": ibs,
         "n_contributing": n_contributing,
+        "n_dropped": n_dropped,
         "times_used": list(map(float, times_arr)),
     }
 
