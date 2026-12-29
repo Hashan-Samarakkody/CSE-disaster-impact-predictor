@@ -194,3 +194,148 @@ These counts describe direct temporal overlap only. They do not establish indepe
 ## Tests
 
 All 259 tests pass, 2 skipped, after all R7 changes. The 2 skipped tests require artifact regeneration from pre-R7 runs (pre-declared skip conditions, not failures).
+
+---
+
+# R8 — code-audit findings (28 Dec 2026 review)
+
+Two defects found by the code audit accompanying the review, beyond the reviewer's
+own text. Both are corrected; their effect on reported values is stated below.
+
+## RC-09 — Corrado rank test ranked six sessions per event twice
+
+`src/evaluation/event_study.py::corrado_rank_t` concatenated each event's estimation
+residuals with the whole abnormal window `EVENT_WINDOW = (-5, 20)`. Event times
+k = -5…0 are the same calendar sessions as the final six estimation residuals, so six
+sessions per event entered the rank vector twice. That inflates the rank denominator
+and shifts every centred rank.
+
+Each session is now ranked once. The overlap is resolved **by calendar date**, not by
+position: a non-finite session is dropped from the estimation window, so the last six
+residuals are not always the k ≤ 0 sessions (this is the case for at least one turnover
+event). `AbnormalPanel` gained `event_window_dates` to make the matching possible.
+
+Effect on the reported Corrado p-values, cumulating from k = 1:
+
+| Series | Window | Old (double-ranked) | New (each session once) |
+|---|---|---|---|
+| Return (n = 74) | k = 1…5 | .9031 | **.8930** |
+| Turnover (n = 66) | k = 1…5 | .0242 | **.0237** |
+| Return (n = 74) | k = 1…10 | .4633 | .4640 |
+| Turnover (n = 66) | k = 1…10 | .0024 | .0023 |
+
+The thesis reports .903 and .024; the first is the double-ranked value and becomes
+**.893** at the printed precision, the second is unchanged at the printed precision.
+**No conclusion changes**: the return response remains non-significant under the rank
+statistic and the turnover response remains significant at the 5% level. Test
+tolerances were not changed; `tests/test_event_study.py` and
+`tests/test_volume_target_frozen.py` pass unchanged. New guard:
+`tests/test_corrado_r8.py`.
+
+## RC-07 — IPCW weighted at-risk subjects by the left limit
+
+`src/evaluation/survival_metrics.py::km_censoring_survival` returned a single
+left-limited callable that `integrated_brier_score` used for both weights, so subjects
+still at risk at t were weighted by G(t−) instead of G(t). On the integer session grid
+the two differ whenever a censoring time equals t.
+
+`G` now takes a `left` argument: `G(t, left=True) = G(t−)` for an event observed at T,
+`G(t, left=False) = G(t)` for a subject event-free at t. Positivity is enforced — an
+observation that needs a weight the training censoring curve cannot supply is counted
+in `n_dropped` and raises unless `allow_missing_weights=True`, instead of being
+silently dropped. New guard: `tests/test_ipcw_r8.py`.
+
+IBS values move only where a censoring time coincides with an evaluation time; the
+landmark analysis must be rerun from `scripts/run_landmark_recovery.py` to state the
+new values, which is not possible in this checkout (see below).
+
+## Cohort row identifiers (not in the review)
+
+The R7-T5 landmark restriction reset the index after filtering to drawdown events, so
+the exported `row` column indexed the 52-row cohort rather than `dataset.parquet` and
+named the wrong event downstream. The dataset index is now carried as `row` and the
+cohort position as `cohort_row`. Survival grid artifacts regenerated.
+
+## RC-08 — equivalence interval resampled events, not episodes
+
+`scripts/build_equivalence_test.py::bootstrap_rmse_diff` resampled individual events
+(`rng.integers(0, n, size=n)`). It was the only interval in the study that ignored the
+within-episode dependence every other interval accounts for. It now resamples whole
+episodes (14-day chaining, `build_episode_ids`); the event-level interval is retained
+as `ci_low_event_level_sensitivity` / `ci_high_event_level_sensitivity` and labelled
+as a dependence-ignoring sensitivity.
+
+| Target | ΔRMSE | Episode CI (new) | Event-level CI (old, now sensitivity) |
+|---|---|---|---|
+| Y1 5-session | +0.0651 | **[−0.1037, +0.2224]** | [−0.1065, +0.2154] |
+| Y1 10-session | +0.2507 | [−0.5140, +0.9405] | [−0.4957, +0.9229] |
+| Y2 20-session | −0.0574 | [−0.9062, +0.7588] | [−0.8536, +0.7405] |
+
+The manuscript's [−.107, +.215] for the five-session comparison is the event-level
+interval. The episode interval is slightly wider on the upper side. **No conclusion
+changes**: the interval still contains zero and still extends beyond the 0.10 margin,
+so neither benefit nor equivalence is established. The margin units are corrected in
+the docstring — percentage log-return RMSE units, not decimal log-return units. New
+guard: `tests/test_equivalence_r8.py`.
+
+## RC-06 — direction family class counts
+
+`aspi_direction_permutation.parquet` now exports `n_negative` and `n_nonnegative`
+(21 / 19 for the ten-session logistic row) so the manuscript generates them rather than
+quoting them. Permutation logic unchanged; Holm remains `multipletests(method="holm")`
+step-down across all ten raw p-values. New guard:
+`tests/test_direction_permutation_r8.py`, including the worked Holm example
+[.001, .02, .04] → [.003, .04, .04].
+
+Note: this checkout reproduces the **old** primary values — 1 exceedance, p = .0004,
+Holm .004 — not the response's 4 exceedances, p = .0010, Holm ≈ .010. That difference
+originates on `revision7-completion`, not here.
+
+## RC-04 — information-set partition is now tested
+
+`tests/test_availability_r8.py` asserts that no World Bank annual variable, finalised
+severity field or election variable appears in the real-time set, that the partition is
+34 / 34, that every real-time feature's `usable_from_rule` is `P0`, and that
+`feature_availability.parquet` and `feature_spec.json` agree feature by feature. All
+pass with no pipeline change. The 25-verifiable / 9-partly-verifiable ledger counts are
+skipped with a reason: `availability_ledger_predictors.csv` is on the missing branch.
+
+## RC-10 — population summary
+
+`scripts/build_population_summary.py` writes `population_summary.parquet` and
+`population_overlap.parquet`: the event-id set for every population the study quotes,
+with pairwise set comparison so that two samples sharing a count are not assumed to be
+the same events.
+
+| Population | This checkout | Manuscript |
+|---|---|---|
+| Modelled events | 74 (71 episodes) | 74 |
+| Turnover event study | 66 (64) | 66 |
+| Turnover labelled | 61 (59) | 61 |
+| Return held out | 40 (38) | 40 (38) |
+| Turnover held out | 34 (32) | 34 |
+| Recovery cohort | **52** (50) | **51** |
+| Recovery held out | **23** (22) | **22** |
+
+Five of seven agree exactly. The two that differ are the single event overtaken by the
+next qualifying disaster **before** its own drawdown entry, which the thesis excludes
+from the cohort (Chapter 4.3) and the R7-T5 implementation in this checkout does not.
+Correcting it means changing `calculate_recovery_time` and rebuilding
+`dataset.parquet`, which invalidates the frozen baselines and the whole return grid.
+RC-01 retires this implementation in favour of `run_landmark_recovery.py`, so the
+discrepancy is **recorded here and left uncorrected** rather than fixed in a script
+scheduled for `scripts/superseded/`.
+
+## RC-03 — reviewer audit tools
+
+`tools/audit/thesis_release_audit.py` and `tools/audit/conference_release_audit.py` are
+the reviewer's scripts, committed unchanged, with `tools/audit/README.md`. They need
+PyMuPDF, which is deliberately **not** added to the frozen study environment; their
+`--self-test` has therefore not been run in this checkout.
+
+## Not done in this checkout
+
+RC-01, RC-02, RC-05, RC-11 and all of Repository Changes 2 start from branch
+`revision7-completion` (54491b2), which is not present in this clone. The files they
+edit — `run_landmark_recovery.py`, `reproduce_r7.sh`, `verify_r7_numbers.py`,
+`make_r7_figures.py` and the whole `manuscript/` tree — do not exist here.

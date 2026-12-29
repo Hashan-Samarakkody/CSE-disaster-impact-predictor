@@ -27,16 +27,19 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.evaluation.verification import build_episode_ids
 from src.utils.artifact_store import artifact_file, save_frame
 
 RANDOM_STATE = 42
 B = 10_000
+EPISODE_GAP_DAYS = 14
 CONFIRMATORY_MODELS = ("ridge", "random_forest", "mlp")
 CONFIRMATORY_K = 10
 
-# Pre-stated equivalence margins
-MARGIN_Y1 = 0.10   # log-return units, horizons 5 and 10
-MARGIN_Y2 = 0.05   # log-return units, horizon 20
+# Pre-stated equivalence margins, in the units of the target's RMSE: Y1 is
+# 100*ln(P5/P0), so percentage log-return units, NOT decimal log-return units.
+MARGIN_Y1 = 0.10   # percentage log-return RMSE units, horizons 5 and 10
+MARGIN_Y2 = 0.05   # log-ratio RMSE units, horizon 20
 
 MARGIN_JUSTIFICATION = (
     "10% of baseline naive_zero RMSE ≈ 0.28 for Y1, 0.06 for Y2; "
@@ -45,27 +48,40 @@ MARGIN_JUSTIFICATION = (
 
 
 def bootstrap_rmse_diff(se_rt: np.ndarray, se_ep: np.ndarray,
-                         rng: np.random.Generator, b: int = B
+                         rng: np.random.Generator, b: int = B,
+                         clusters: np.ndarray | None = None
                          ) -> tuple[float, float, float]:
-    """Paired bootstrap of RMSE_real_time - RMSE_ex_post.
+    """Paired bootstrap of RMSE_real_time - RMSE_ex_post, in the target's RMSE units.
 
     se_rt, se_ep: per-event squared errors for real_time and ex_post (aligned).
+    clusters: episode id per event. Whole episodes are resampled with replacement,
+        which is the dependence structure every other interval in the study uses.
+        Passing None resamples individual events instead, which ignores the
+        within-episode dependence and is reported only as a labelled sensitivity.
+
     Returns: (delta_rmse, ci_low, ci_high).
     """
     n = len(se_rt)
     delta_rmse = float(np.sqrt(np.mean(se_rt)) - np.sqrt(np.mean(se_ep)))
+
+    if clusters is None:
+        draw = lambda: rng.integers(0, n, size=n)
+    else:
+        members = [np.flatnonzero(clusters == c) for c in np.unique(clusters)]
+        draw = lambda: np.concatenate(
+            [members[k] for k in rng.integers(0, len(members), size=len(members))])
+
     boot = np.empty(b)
     for i in range(b):
-        idx = rng.integers(0, n, size=n)
+        idx = draw()
         boot[i] = np.sqrt(np.mean(se_rt[idx])) - np.sqrt(np.mean(se_ep[idx]))
-    ci_low = float(np.quantile(boot, 0.025))
-    ci_high = float(np.quantile(boot, 0.975))
-    return delta_rmse, ci_low, ci_high
+    return delta_rmse, float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))
 
 
 def main() -> None:
     preds = pd.read_parquet(artifact_file("aspi_grid_predictions.parquet"))
-    rng = np.random.default_rng(RANDOM_STATE)
+    event_dates = pd.to_datetime(
+        pd.read_parquet(artifact_file("dataset.parquet"))["event_date"])
 
     # Targets: (label, horizon, margin)
     targets = [
@@ -108,21 +124,33 @@ def main() -> None:
 
         se_rt = per_event["se_rt"].to_numpy()
         se_ep = per_event["se_ep"].to_numpy()
+        episodes = build_episode_ids(
+            event_dates.to_numpy()[per_event["row"].to_numpy()], gap_days=EPISODE_GAP_DAYS)
 
-        delta_rmse, ci_low, ci_high = bootstrap_rmse_diff(se_rt, se_ep, rng)
+        delta_rmse, ci_low, ci_high = bootstrap_rmse_diff(
+            se_rt, se_ep, np.random.default_rng(RANDOM_STATE), clusters=episodes)
+        # Dependence-ignoring sensitivity, reported beside the episode interval and
+        # never in place of it.
+        _, ci_low_ev, ci_high_ev = bootstrap_rmse_diff(
+            se_rt, se_ep, np.random.default_rng(RANDOM_STATE), clusters=None)
         equivalence_supported = bool(ci_low >= -margin and ci_high <= margin)
 
         print(f"  {target_label} h={horizon}: delta_rmse={delta_rmse:+.4f} "
-              f"CI=[{ci_low:+.4f}, {ci_high:+.4f}] margin={margin} "
-              f"equiv={equivalence_supported}")
+              f"episode CI=[{ci_low:+.4f}, {ci_high:+.4f}] "
+              f"(event-level [{ci_low_ev:+.4f}, {ci_high_ev:+.4f}]) "
+              f"margin={margin} equiv={equivalence_supported}")
 
         rows.append({
             "target": target_label,
             "horizon": horizon,
             "n_events": len(per_event),
+            "n_episodes": int(len(np.unique(episodes))),
+            "resampling_unit": "episode",
             "delta_rmse": delta_rmse,
             "ci_low": ci_low,
             "ci_high": ci_high,
+            "ci_low_event_level_sensitivity": ci_low_ev,
+            "ci_high_event_level_sensitivity": ci_high_ev,
             "equivalence_margin": margin,
             "margin_justification": MARGIN_JUSTIFICATION,
             "equivalence_supported": equivalence_supported,

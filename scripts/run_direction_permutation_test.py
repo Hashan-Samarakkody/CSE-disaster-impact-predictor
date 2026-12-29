@@ -133,6 +133,9 @@ def _run_one(group_key: tuple, group: pd.DataFrame, B: int, seed: int) -> dict:
         "horizon": int(horizon),
         "model": str(model),
         "n_test": len(group),
+        # Positive class is a negative forward return, so n_negative counts y_true == 1.
+        "n_negative": int((group["y_true"].to_numpy() == 1).sum()),
+        "n_nonnegative": int((group["y_true"].to_numpy() == 0).sum()),
         "n_permutations": B,
         "observed_auc": obs_auc,
         "perm_auc_mean": float(perm_aucs.mean()),

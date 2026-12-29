@@ -86,7 +86,7 @@ def build_zero_expected_panel(daily: pd.DataFrame, event_dates,
 
     k_values = np.arange(event_window[0], event_window[1] + 1)
     rows_ar, resid_std, n_est, dev, ss, residuals, kept = [], [], [], [], [], [], []
-    window_start, window_end = [], []
+    window_start, window_end, window_dates = [], [], []
 
     for event_id, event_date in enumerate(pd.to_datetime(pd.Series(list(event_dates)))):
         candidates = np.flatnonzero(date_values >= np.datetime64(event_date))
@@ -113,6 +113,9 @@ def build_zero_expected_panel(daily: pd.DataFrame, event_dates,
         safe = event_rows[inside]
         ar[inside] = values[safe]
         fd[inside] = zeros[safe]    # no factor deviation
+        ev_dates = np.full(len(k_values), np.datetime64("NaT"), dtype=date_values.dtype)
+        ev_dates[inside] = date_values[safe]
+        window_dates.append(ev_dates)
 
         rows_ar.append(ar)
         dev.append(fd)
@@ -129,7 +132,8 @@ def build_zero_expected_panel(daily: pd.DataFrame, event_dates,
     return AbnormalPanel(np.vstack(rows_ar), k_values, np.array(resid_std),
                          np.array(n_est), np.vstack(dev), np.array(ss),
                          residuals, np.array(kept),
-                         np.array(window_start), np.array(window_end))
+                         np.array(window_start), np.array(window_end),
+                         np.vstack(window_dates))
 
 
 def run_variant(daily: pd.DataFrame, event_dates, variant: str, series: str) -> pd.DataFrame:

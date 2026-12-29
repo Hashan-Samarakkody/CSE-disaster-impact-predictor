@@ -62,6 +62,7 @@ class AbnormalPanel(NamedTuple):
     event_ids: np.ndarray
     event_window_start: np.ndarray   # first calendar date of each event's window
     event_window_end: np.ndarray     # last calendar date of each event's window
+    event_window_dates: np.ndarray   # events x sessions, the calendar date of each k
 
 
 def _ols(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
@@ -94,7 +95,7 @@ def build_abnormal_panel(daily: pd.DataFrame, event_dates, model: str = "market"
 
     k_values = np.arange(event_window[0], event_window[1] + 1)
     rows_ar, resid_std, n_est, dev, ss, residuals, kept = [], [], [], [], [], [], []
-    window_start, window_end = [], []
+    window_start, window_end, window_dates = [], [], []
 
     for event_id, event_date in enumerate(pd.to_datetime(pd.Series(list(event_dates)))):
         candidates = np.flatnonzero(date_values >= np.datetime64(event_date))
@@ -131,6 +132,11 @@ def build_abnormal_panel(daily: pd.DataFrame, event_dates, model: str = "market"
         safe = event_rows[inside]
         ar[inside] = values[safe] - (alpha + beta * factor[safe])
         fd[inside] = factor[safe] - factor_mean
+        # Calendar date of every k, so a consumer can tell which event-window
+        # sessions are the same sessions as the estimation residuals.
+        ev_dates = np.full(len(k_values), np.datetime64("NaT"), dtype=date_values.dtype)
+        ev_dates[inside] = date_values[safe]
+        window_dates.append(ev_dates)
 
         rows_ar.append(ar)
         dev.append(fd)
@@ -147,7 +153,8 @@ def build_abnormal_panel(daily: pd.DataFrame, event_dates, model: str = "market"
     return AbnormalPanel(np.vstack(rows_ar), k_values, np.array(resid_std),
                          np.array(n_est), np.vstack(dev), np.array(ss),
                          residuals, np.array(kept),
-                         np.array(window_start), np.array(window_end))
+                         np.array(window_start), np.array(window_end),
+                         np.vstack(window_dates))
 
 
 def average_cross_correlation(panel: AbnormalPanel,
@@ -291,25 +298,22 @@ def corrado_rank_t(panel: AbnormalPanel, upto_k: int, start: Optional[int] = Non
         return np.nan, np.nan
 
     n_events, n_sessions = panel.abnormal.shape
-    # Event times k <= 0 are the same calendar sessions as the last estimation
-    # residuals, so concatenating the whole event window would rank them twice.
-    pre = panel.event_time <= 0
-    n_overlap = int(pre.sum())
+    # Event times k <= 0 are the same calendar sessions as the final estimation
+    # residuals, so ranking the concatenation would rank them twice. The overlap is
+    # resolved by date rather than by position, because a non-finite session is
+    # dropped from the estimation window and would otherwise shift the alignment.
     centred = np.full((n_events, n_sessions), np.nan)
     for i in range(n_events):
-        est = panel.estimation_residuals[i].to_numpy()
-        split = len(est) - n_overlap
-        if not np.allclose(est[split:], panel.abnormal[i][pre], equal_nan=True):
-            raise ValueError(
-                f"event {i}: k<=0 abnormal values differ from the matching estimation "
-                "residuals, so the rank window cannot be de-duplicated by position")
-        observations = np.concatenate([est, panel.abnormal[i][~pre]])
-        finite = np.isfinite(observations)
-        ranks = np.full(len(observations), np.nan)
-        ranks[finite] = pd.Series(observations[finite]).rank().to_numpy()
-        expected = (finite.sum() + 1) / 2.0
-        centred[i, pre] = ranks[split:len(est)] - expected
-        centred[i, ~pre] = ranks[len(est):] - expected
+        est = panel.estimation_residuals[i]
+        ev_dates = panel.event_window_dates[i]
+        ev = pd.Series(panel.abnormal[i], index=ev_dates)
+        ev = ev[pd.notna(ev.index)]
+        pool = pd.concat([est, ev[~ev.index.isin(est.index)]])
+        pool = pool[~pool.index.duplicated()]
+
+        ranks = pool.rank()                       # NaN observations stay unranked
+        expected = (int(pool.notna().sum()) + 1) / 2.0
+        centred[i] = ranks.reindex(ev_dates).to_numpy(dtype=float) - expected
 
     # The null standard deviation is estimated across the whole window, per Corrado.
     daily_mean = np.nanmean(centred, axis=0)

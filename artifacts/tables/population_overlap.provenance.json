@@ -1,0 +1,31 @@
+{
+  "written_utc": "2026-12-29T05:16:15+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "population_overlap",
+  "rows": 21,
+  "columns": [
+    "a",
+    "b",
+    "n_a",
+    "n_b",
+    "n_shared",
+    "same_count",
+    "identical_set",
+    "only_in_a",
+    "only_in_b"
+  ],
+  "note": "Pairwise set comparison between populations. same_count without identical_set is the case reviewer B2 warns about."
+}
