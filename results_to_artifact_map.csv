@@ -1,7 +1,7 @@
 thesis_section,label,value,source_artifact,source_column,row_filter
 EventStudy,return_CAAR_1_5,+0.0006,event_study_caar.parquet,caar,"series=return, event_time=5"
 EventStudy,return_p_bmp_k5,0.9665,event_study_caar.parquet,p_bmp,"series=return, event_time=5"
-EventStudy,return_p_corrado_k5,0.9031,event_study_caar.parquet,p_corrado,"series=return, event_time=5"
+EventStudy,return_p_corrado_k5,0.8930,event_study_caar.parquet,p_corrado,"series=return, event_time=5"
 EventStudy,return_p_kp_k5,0.9998,event_study_caar.parquet,p_kolari_pynnonen,"series=return, event_time=5"
 EventStudy,volume_CAAR_1_20,+2.8910,event_study_caar.parquet,caar,"series=volume, event_time=20"
 EventStudy,volume_p_corrado_k20,0.0001,event_study_caar.parquet,p_corrado,"series=volume, event_time=20"
@@ -10,8 +10,8 @@ EventStudy,n_events,74,event_study_caar.parquet,n_events,"series=return, event_t
 Placebo,reject_bmp_5pct,0.000,placebo_event_study_provenance.json,empirical_rejection_rate_5pct.bmp,
 Placebo,reject_corrado_5pct,0.000,placebo_event_study_provenance.json,empirical_rejection_rate_5pct.corrado,
 Placebo,reject_kp_5pct,0.000,placebo_event_study_provenance.json,empirical_rejection_rate_5pct.kolari_pynnonen,
-Y1_magnitude,best_conf_rmse_h5_rt_mlp,2.7223,aspi_grid_metrics.parquet,rmse,"horizon=5, info_set=real_time, k=10, model=mlp, confirmatory=True"
-Y1_magnitude,best_conf_pooled_r2_h5_rt_mlp,0.0149,aspi_grid_metrics.parquet,pooled_r2,"horizon=5, info_set=real_time, k=10, model=mlp, confirmatory=True"
+Y1_magnitude,best_conf_rmse_h5_rt_mlp,2.7276,aspi_grid_metrics.parquet,rmse,"horizon=5, info_set=real_time, k=10, model=mlp, confirmatory=True"
+Y1_magnitude,best_conf_pooled_r2_h5_rt_mlp,0.0110,aspi_grid_metrics.parquet,pooled_r2,"horizon=5, info_set=real_time, k=10, model=mlp, confirmatory=True"
 Y1_magnitude,n_holm_significant_confirmatory_h5,0,verdict_table.parquet,holm_significant,"target=Y1_ASPI_5D_Forward_LogReturn_Pct, confirmatory=True"
 Y1_direction,auc_h5_logistic,0.5739,aspi_direction_metrics.parquet,roc_auc,"horizon=5, model=logistic"
 Y1_direction,auc_ci_low_h5_logistic,0.4131,aspi_direction_metrics.parquet,auc_ci_low,"horizon=5, model=logistic"
@@ -48,27 +48,27 @@ Y2_volume,pooled_r2_note_ensemble,see aspi_grid_metrics or results_regression.pk
 Y3_recovery,n_total_events,74,dataset.parquet,Y3_ASPI_Recovery_Time,all rows
 Y3_recovery,n_observed_recoveries,36,dataset.parquet,Y3_event_observed,Y3_event_observed=True
 Y3_recovery,n_censored,38,dataset.parquet,Y3_censored,Y3_censored=True
-Y3_recovery,best_c_index_two_stage_lognormal_k20,0.5346,recovery_grid_metrics.parquet,c_index,model=two_stage_lognormal_k20
-Y3_recovery,best_c_ci_low_two_stage_lognormal_k20,0.3708,recovery_grid_metrics.parquet,c_index_ci_low,model=two_stage_lognormal_k20
-Y3_recovery,best_c_ci_high_two_stage_lognormal_k20,0.6974,recovery_grid_metrics.parquet,c_index_ci_high,model=two_stage_lognormal_k20
-Y3_recovery,n_holm_significant_survival,0,recovery_grid_metrics.parquet,holm_significant,
+Y3_recovery,best_c_index_aft_weibull_k20,0.6158,landmark_recovery_metrics.parquet,c_index,model=aft_weibull_k20
+Y3_recovery,best_c_ci_low_aft_weibull_k20,0.4216,landmark_recovery_metrics.parquet,c_index_ci_low,model=aft_weibull_k20
+Y3_recovery,best_c_ci_high_aft_weibull_k20,0.7836,landmark_recovery_metrics.parquet,c_index_ci_high,model=aft_weibull_k20
+Y3_recovery,n_holm_significant_survival,0,landmark_recovery_metrics.parquet,holm_significant,
 Y3_recovery,baseline_naive_zero_excluded,True — zero sessions is not a valid recovery duration,src/evaluation/verification.py,DEFAULT_BASELINES,Y3_ASPI_Recovery_Time
-Y3_recovery,km_baseline_c_index,0.5027,recovery_grid_metrics.parquet,c_index,model=km_train_baseline
+Y3_recovery,km_baseline_c_index,0.4711,landmark_recovery_metrics.parquet,c_index,model=km_train_baseline
 Y3_recovery,cif_at_t10,0.4091,recovery_cif_baseline.parquet,cif_estimate,horizon=10
 Y3_recovery,cif_ci_low_t10,0.2036,recovery_cif_baseline.parquet,ci_low,horizon=10
-Y3_recovery,cif_at_t20,0.6061,recovery_cif_baseline.parquet,cif_estimate,horizon=20
-Y3_recovery,cif_ci_low_t20,0.3973,recovery_cif_baseline.parquet,ci_low,horizon=20
+Y3_recovery,cif_at_t20,0.6623,recovery_cif_baseline.parquet,cif_estimate,horizon=20
+Y3_recovery,cif_ci_low_t20,0.4563,recovery_cif_baseline.parquet,ci_low,horizon=20
 Y3_recovery,cif_at_t30,0.6623,recovery_cif_baseline.parquet,cif_estimate,horizon=30
 Y3_recovery,cif_ci_low_t30,0.4563,recovery_cif_baseline.parquet,ci_low,horizon=30
 Y3_recovery,cif_at_t60,0.6623,recovery_cif_baseline.parquet,cif_estimate,horizon=60
 Y3_recovery,cif_ci_low_t60,0.4563,recovery_cif_baseline.parquet,ci_low,horizon=60
 Y3_recovery,cif_at_t90,0.6623,recovery_cif_baseline.parquet,cif_estimate,horizon=90
 Y3_recovery,cif_ci_low_t90,0.4563,recovery_cif_baseline.parquet,ci_low,horizon=90
-InfoSetEquivalence,delta_rmse_Y1_5D,0.1332,equivalence_test.parquet,delta_rmse,target=Y1_5D
+InfoSetEquivalence,delta_rmse_Y1_5D,0.0651,equivalence_test.parquet,delta_rmse,target=Y1_5D
 InfoSetEquivalence,equiv_supported_Y1_5D,False,equivalence_test.parquet,equivalence_supported,target=Y1_5D
-InfoSetEquivalence,delta_rmse_Y1_10D,0.1849,equivalence_test.parquet,delta_rmse,target=Y1_10D
+InfoSetEquivalence,delta_rmse_Y1_10D,0.2507,equivalence_test.parquet,delta_rmse,target=Y1_10D
 InfoSetEquivalence,equiv_supported_Y1_10D,False,equivalence_test.parquet,equivalence_supported,target=Y1_10D
-InfoSetEquivalence,delta_rmse_Y2,-0.1539,equivalence_test.parquet,delta_rmse,target=Y2
+InfoSetEquivalence,delta_rmse_Y2,-0.0574,equivalence_test.parquet,delta_rmse,target=Y2
 InfoSetEquivalence,equiv_supported_Y2,False,equivalence_test.parquet,equivalence_supported,target=Y2
 PowerMDE,mde_rmse_Y1_5D,1.7354,minimum_detectable_effect.parquet,mde_rmse,target=Y1_5D
 PowerMDE,mde_rmse_Y2_5D,0.4170,minimum_detectable_effect.parquet,mde_rmse,target=Y2_5D
@@ -83,52 +83,5 @@ Sampling,n_held_out_Y2_5D_main,34,sample_accounting.parquet,n_held_out,"target=Y
 Sampling,n_labelled_Y3_recovery_time_main,74,sample_accounting.parquet,n_labelled,"target=Y3_recovery_time, variant=main"
 Sampling,n_held_out_Y3_recovery_time_main,40,sample_accounting.parquet,n_held_out,"target=Y3_recovery_time, variant=main"
 Sampling,n_labelled_Y3_recovery_time_excl_competing_risk,74,sample_accounting.parquet,n_labelled,"target=Y3_recovery_time, variant=excl_competing_risk"
-Sampling,n_held_out_Y3_recovery_time_excl_competing_risk,30,sample_accounting.parquet,n_held_out,"target=Y3_recovery_time, variant=excl_competing_risk"
+Sampling,n_held_out_Y3_recovery_time_excl_competing_risk,16,sample_accounting.parquet,n_held_out,"target=Y3_recovery_time, variant=excl_competing_risk"
 HolmCorrection,family_size_Y1_ASPI_5D_Forward_LogReturn_Pct,24,analysis_map.parquet,family_size,"target=Y1_ASPI_5D_Forward_LogReturn_Pct, tier=confirmatory"
-EventStudy,return_mean_cross_correlation,0.9977,event_study_caar.parquet,mean_cross_correlation,"series=return, event_time=5"
-EventStudy,volume_mean_cross_correlation,1.0000,event_study_caar.parquet,mean_cross_correlation,"series=volume, event_time=5"
-MissingnessTable,gdp_growth_pct_class,macro / ex_post,missingness_class_table.parquet,class_label,feature=gdp_growth_pct
-MissingnessTable,garch_cond_vol_class,market_state / real_time,missingness_class_table.parquet,class_label,feature=garch_cond_vol
-DirectionPermutationRefit,primary_p_value_refit,0.0004,aspi_direction_permutation_refit.parquet,p_value,primary=True
-DirectionPermutationRefit,primary_holm_p_refit,0.0040,aspi_direction_permutation_refit.parquet,holm_p,primary=True
-DirectionPermutationRefit,primary_observed_auc_refit,0.8170,aspi_direction_permutation_refit.parquet,observed_auc,primary=True
-SelectedHyperparams,hp_real_time_ridge_fold0,"{""alpha"": 100.0}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=ridge, fold=0"
-SelectedHyperparams,hp_real_time_random_forest_fold0,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=random_forest, fold=0"
-SelectedHyperparams,hp_real_time_mlp_fold0,"{""alpha"": 10.0, ""hidden_layer_sizes"": [16]}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=mlp, fold=0"
-SelectedHyperparams,hp_ex_post_ridge_fold0,"{""alpha"": 1000.0}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=ridge, fold=0"
-SelectedHyperparams,hp_ex_post_random_forest_fold0,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=random_forest, fold=0"
-SelectedHyperparams,hp_ex_post_mlp_fold0,"{""alpha"": 10.0, ""hidden_layer_sizes"": [16]}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=mlp, fold=0"
-SelectedHyperparams,hp_real_time_ridge_fold1,"{""alpha"": 316.2277660168}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=ridge, fold=1"
-SelectedHyperparams,hp_real_time_random_forest_fold1,"{""max_depth"": null, ""min_samples_leaf"": 1, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=random_forest, fold=1"
-SelectedHyperparams,hp_real_time_mlp_fold1,"{""alpha"": 10.0, ""hidden_layer_sizes"": [8]}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=mlp, fold=1"
-SelectedHyperparams,hp_ex_post_ridge_fold1,"{""alpha"": 1000.0}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=ridge, fold=1"
-SelectedHyperparams,hp_ex_post_random_forest_fold1,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=random_forest, fold=1"
-SelectedHyperparams,hp_ex_post_mlp_fold1,"{""alpha"": 10.0, ""hidden_layer_sizes"": [8]}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=mlp, fold=1"
-SelectedHyperparams,hp_real_time_ridge_fold2,"{""alpha"": 1000.0}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=ridge, fold=2"
-SelectedHyperparams,hp_real_time_random_forest_fold2,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=random_forest, fold=2"
-SelectedHyperparams,hp_real_time_mlp_fold2,"{""alpha"": 10.0, ""hidden_layer_sizes"": [16]}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=mlp, fold=2"
-SelectedHyperparams,hp_ex_post_ridge_fold2,"{""alpha"": 1000.0}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=ridge, fold=2"
-SelectedHyperparams,hp_ex_post_random_forest_fold2,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=random_forest, fold=2"
-SelectedHyperparams,hp_ex_post_mlp_fold2,"{""alpha"": 10.0, ""hidden_layer_sizes"": [16]}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=mlp, fold=2"
-SelectedHyperparams,hp_real_time_ridge_fold3,"{""alpha"": 3.1622776602}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=ridge, fold=3"
-SelectedHyperparams,hp_real_time_random_forest_fold3,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=random_forest, fold=3"
-SelectedHyperparams,hp_real_time_mlp_fold3,"{""alpha"": 1.0, ""hidden_layer_sizes"": [16]}",selected_hyperparameters.parquet,best_params,"info_set=real_time, model=mlp, fold=3"
-SelectedHyperparams,hp_ex_post_ridge_fold3,"{""alpha"": 316.2277660168}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=ridge, fold=3"
-SelectedHyperparams,hp_ex_post_random_forest_fold3,"{""max_depth"": 3, ""min_samples_leaf"": 4, ""n_estimators"": 200}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=random_forest, fold=3"
-SelectedHyperparams,hp_ex_post_mlp_fold3,"{""alpha"": 10.0, ""hidden_layer_sizes"": [8]}",selected_hyperparameters.parquet,best_params,"info_set=ex_post, model=mlp, fold=3"
-RandomizationInference,rand_p_return_h1,0.6699,event_study_randomization.parquet,p_randomization,"series=return, horizon=1"
-RandomizationInference,rand_placebo_mean_return_h1,0.000272,event_study_randomization.parquet,placebo_mean,"series=return, horizon=1"
-RandomizationInference,rand_p_return_h5,0.898,event_study_randomization.parquet,p_randomization,"series=return, horizon=5"
-RandomizationInference,rand_placebo_mean_return_h5,0.002113,event_study_randomization.parquet,placebo_mean,"series=return, horizon=5"
-RandomizationInference,rand_p_return_h10,0.4959,event_study_randomization.parquet,p_randomization,"series=return, horizon=10"
-RandomizationInference,rand_placebo_mean_return_h10,0.002333,event_study_randomization.parquet,placebo_mean,"series=return, horizon=10"
-RandomizationInference,rand_p_return_h20,0.6355,event_study_randomization.parquet,p_randomization,"series=return, horizon=20"
-RandomizationInference,rand_placebo_mean_return_h20,0.002605,event_study_randomization.parquet,placebo_mean,"series=return, horizon=20"
-RandomizationInference,rand_p_volume_h1,0.9808,event_study_randomization.parquet,p_randomization,"series=volume, horizon=1"
-RandomizationInference,rand_placebo_mean_volume_h1,0.109539,event_study_randomization.parquet,placebo_mean,"series=volume, horizon=1"
-RandomizationInference,rand_p_volume_h5,0.4099,event_study_randomization.parquet,p_randomization,"series=volume, horizon=5"
-RandomizationInference,rand_placebo_mean_volume_h5,0.530104,event_study_randomization.parquet,placebo_mean,"series=volume, horizon=5"
-RandomizationInference,rand_p_volume_h10,0.3615,event_study_randomization.parquet,p_randomization,"series=volume, horizon=10"
-RandomizationInference,rand_placebo_mean_volume_h10,1.007714,event_study_randomization.parquet,placebo_mean,"series=volume, horizon=10"
-RandomizationInference,rand_p_volume_h20,0.3479,event_study_randomization.parquet,p_randomization,"series=volume, horizon=20"
-RandomizationInference,rand_placebo_mean_volume_h20,2.288129,event_study_randomization.parquet,placebo_mean,"series=volume, horizon=20"

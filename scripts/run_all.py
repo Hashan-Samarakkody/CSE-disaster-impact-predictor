@@ -8,7 +8,7 @@ Stages (in order):
     2  build_prediction_ledger
     3  build_direction_predictions
     4  run_direction_permutation_test
-    5  run_recovery_survival_grid
+    5  run_landmark_recovery         51-event cohort; replaced run_recovery_survival_grid
     6  placebo_randomization_test
     7  compute_label_overlap
     8  build_final_tables
@@ -36,7 +36,7 @@ STAGES = [
     "build_prediction_ledger",
     "build_direction_predictions",
     "run_direction_permutation_test",
-    "run_recovery_survival_grid",
+    "run_landmark_recovery",
     "placebo_randomization_test",
     "compute_label_overlap",
     "build_final_tables",

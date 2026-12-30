@@ -36,7 +36,7 @@ def main() -> None:
     dm = pd.read_parquet(artifact_file("aspi_direction_metrics.parquet"))
     dp = pd.read_parquet(artifact_file("aspi_direction_permutation.parquet"))
     es = pd.read_parquet(artifact_file("event_study_caar.parquet"))
-    rg = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
+    rg = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
     mde = pd.read_parquet(artifact_file("minimum_detectable_effect.parquet"))
     rs = pd.read_parquet(artifact_file("robustness_suite.parquet"))
 
@@ -173,7 +173,7 @@ def main() -> None:
     ]
 
     # ── Recovery (Table 8 / 8a) ─────────────────────────────────────────────
-    rg_art = "recovery_grid_metrics.parquet"
+    rg_art = "landmark_recovery_metrics.parquet"
     best = rg.sort_values("c_index", ascending=False).iloc[0]
     km = rg[rg.model == "km_train_baseline"].iloc[0]
     nums += [
@@ -186,10 +186,16 @@ def main() -> None:
         _r(str(best.model), rg_art, "model[best c_index]", "Table 8: best model name"),
         _r(round(float(km.c_index), 3), rg_art,
            "c_index[km_train_baseline]", "Table 8: KM baseline C-index"),
-        _r(round(float(best.integrated_brier_score), 3), rg_art,
-           "integrated_brier_score[best model]", "Table 8a: best model IBS"),
-        _r(round(float(km.integrated_brier_score), 3), rg_art,
-           "integrated_brier_score[km_train_baseline]", "Table 8a: KM baseline IBS"),
+        _r(round(float(best.ibs_10_90), 3), rg_art,
+           "ibs_10_90[best model]", "Table 8a: best model IBS 10-90"),
+        _r(round(float(km.ibs_10_90), 3), rg_art,
+           "ibs_10_90[km_train_baseline]", "Table 8a: KM baseline IBS 10-90"),
+        # Supplementary 10-30 score, which reviewer A5 asks to foreground because
+        # held-out support above 30 sessions is thin.
+        _r(round(float(best.ibs_10_30), 3), rg_art,
+           "ibs_10_30[best model]", "Table 8a: best model IBS 10-30"),
+        _r(round(float(km.ibs_10_30), 3), rg_art,
+           "ibs_10_30[km_train_baseline]", "Table 8a: KM baseline IBS 10-30"),
     ]
 
     # Individual Brier scores at each horizon

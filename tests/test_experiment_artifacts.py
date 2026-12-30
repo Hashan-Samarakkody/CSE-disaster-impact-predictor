@@ -10,7 +10,7 @@ from src.utils.artifact_store import artifact_file
 
 REQUIRED = ["aspi_grid_predictions.parquet", "aspi_grid_metrics.parquet",
             "aspi_grid_verdicts.parquet", "aspi_direction_metrics.parquet",
-            "recovery_grid_predictions.parquet", "recovery_grid_metrics.parquet"]
+            "landmark_recovery_predictions.parquet", "landmark_recovery_metrics.parquet"]
 
 pytestmark = pytest.mark.skipif(
     not all(artifact_file(f).exists() for f in REQUIRED),
@@ -25,7 +25,7 @@ def y1_oof():
 
 @pytest.fixture(scope="module")
 def y3_oof():
-    return pd.read_parquet(artifact_file("recovery_grid_predictions.parquet"))
+    return pd.read_parquet(artifact_file("landmark_recovery_predictions.parquet"))
 
 
 def test_y1_every_configuration_scores_the_same_test_events(y1_oof):
@@ -110,7 +110,7 @@ def test_y3_concordance_verdicts_match_their_own_intervals():
     frozen target protocol no configuration clears chance, so this guards against a
     verdict string drifting away from the interval that produced it rather than pinning
     a particular finding."""
-    m = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
+    m = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
     # 9 under the landmark estimand (R7-T5): 3 baselines + Weibull/log-normal AFT
     # at k in {5, 10, 20}. Was 16 before the cohort was restricted to drawdown
     # events: the six two_stage_* arms modelled P(drawdown) x AFT, which is not

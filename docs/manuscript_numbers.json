@@ -176,19 +176,19 @@
       "location": "Tables 16a/17: B"
     },
     {
-      "value": 0.5019,
+      "value": 0.4994,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "perm_auc_mean[primary]",
       "location": "Table 16a: permutation AUC mean"
     },
     {
-      "value": 0.665,
+      "value": 0.6591,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "perm_auc_p95[primary]",
       "location": "Table 16a: permutation AUC 95th pct"
     },
     {
-      "value": 0.1822,
+      "value": 0.1854,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=1,logistic]",
       "location": "Appendix K: permutation p h=1 logistic"
@@ -200,7 +200,7 @@
       "location": "Appendix K: AUC h=1 logistic"
     },
     {
-      "value": 0.1258,
+      "value": 0.1262,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=1,random_forest]",
       "location": "Appendix K: permutation p h=1 random_forest"
@@ -212,7 +212,7 @@
       "location": "Appendix K: AUC h=1 random_forest"
     },
     {
-      "value": 0.2042,
+      "value": 0.1934,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=5,logistic]",
       "location": "Appendix K: permutation p h=5 logistic"
@@ -224,7 +224,7 @@
       "location": "Appendix K: AUC h=5 logistic"
     },
     {
-      "value": 0.3197,
+      "value": 0.3245,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=5,random_forest]",
       "location": "Appendix K: permutation p h=5 random_forest"
@@ -248,7 +248,7 @@
       "location": "Appendix K: AUC h=10 logistic"
     },
     {
-      "value": 0.017,
+      "value": 0.0138,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=10,random_forest]",
       "location": "Appendix K: permutation p h=10 random_forest"
@@ -260,7 +260,7 @@
       "location": "Appendix K: AUC h=10 random_forest"
     },
     {
-      "value": 0.0224,
+      "value": 0.0206,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=15,logistic]",
       "location": "Appendix K: permutation p h=15 logistic"
@@ -272,7 +272,7 @@
       "location": "Appendix K: AUC h=15 logistic"
     },
     {
-      "value": 0.3031,
+      "value": 0.2885,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=15,random_forest]",
       "location": "Appendix K: permutation p h=15 random_forest"
@@ -284,7 +284,7 @@
       "location": "Appendix K: AUC h=15 random_forest"
     },
     {
-      "value": 0.0824,
+      "value": 0.077,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=20,logistic]",
       "location": "Appendix K: permutation p h=20 logistic"
@@ -296,7 +296,7 @@
       "location": "Appendix K: AUC h=20 logistic"
     },
     {
-      "value": 0.1844,
+      "value": 0.1842,
       "artifact": "aspi_direction_permutation.parquet",
       "column": "p_value[h=20,random_forest]",
       "location": "Appendix K: permutation p h=20 random_forest"
@@ -344,7 +344,7 @@
       "location": "Table 7: return t_BMP"
     },
     {
-      "value": -0.122,
+      "value": -0.134,
       "artifact": "event_study_caar.parquet",
       "column": "t_corrado[return,k=5]",
       "location": "Table 7: return t_Corrado"
@@ -374,13 +374,13 @@
       "location": "Table 7: CAAR volume CI upper"
     },
     {
-      "value": 2.255,
+      "value": 2.261,
       "artifact": "event_study_caar.parquet",
       "column": "t_corrado[volume,k=5]",
       "location": "Table 7: volume t_Corrado"
     },
     {
-      "value": 0.0242,
+      "value": 0.0237,
       "artifact": "event_study_caar.parquet",
       "column": "p_corrado[volume,k=5]",
       "location": "Table 7: volume p_Corrado"
@@ -392,104 +392,116 @@
       "location": "Table 7: volume mean pairwise r"
     },
     {
-      "value": 0.535,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.616,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "c_index[best model]",
       "location": "Table 8: best model C-index"
     },
     {
-      "value": 0.371,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.422,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "c_index_ci_low[best model]",
       "location": "Table 8: best model C-index CI lower"
     },
     {
-      "value": 0.697,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.784,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "c_index_ci_high[best model]",
       "location": "Table 8: best model C-index CI upper"
     },
     {
-      "value": "two_stage_lognormal_k20",
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": "aft_weibull_k20",
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "model[best c_index]",
       "location": "Table 8: best model name"
     },
     {
-      "value": 0.503,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.471,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "c_index[km_train_baseline]",
       "location": "Table 8: KM baseline C-index"
     },
     {
-      "value": 0.338,
-      "artifact": "recovery_grid_metrics.parquet",
-      "column": "integrated_brier_score[best model]",
-      "location": "Table 8a: best model IBS"
+      "value": 0.197,
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_90[best model]",
+      "location": "Table 8a: best model IBS 10-90"
     },
     {
-      "value": 0.208,
-      "artifact": "recovery_grid_metrics.parquet",
-      "column": "integrated_brier_score[km_train_baseline]",
-      "location": "Table 8a: KM baseline IBS"
+      "value": 0.152,
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_90[km_train_baseline]",
+      "location": "Table 8a: KM baseline IBS 10-90"
     },
     {
-      "value": 0.444,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.294,
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_30[best model]",
+      "location": "Table 8a: best model IBS 10-30"
+    },
+    {
+      "value": 0.23,
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_30[km_train_baseline]",
+      "location": "Table 8a: KM baseline IBS 10-30"
+    },
+    {
+      "value": 0.352,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t10[best model]",
       "location": "Table 8a: Brier score t=10"
     },
     {
-      "value": 0.281,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.272,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t10[km_train_baseline]",
       "location": "Table 8a: KM Brier t=10"
     },
     {
-      "value": 0.418,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.301,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t20[best model]",
       "location": "Table 8a: Brier score t=20"
     },
     {
-      "value": 0.247,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.223,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t20[km_train_baseline]",
       "location": "Table 8a: KM Brier t=20"
     },
     {
-      "value": 0.382,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.224,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t30[best model]",
       "location": "Table 8a: Brier score t=30"
     },
     {
-      "value": 0.231,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.203,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t30[km_train_baseline]",
       "location": "Table 8a: KM Brier t=30"
     },
     {
-      "value": 0.386,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.17,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t60[best model]",
       "location": "Table 8a: Brier score t=60"
     },
     {
-      "value": 0.239,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.13,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t60[km_train_baseline]",
       "location": "Table 8a: KM Brier t=60"
     },
     {
-      "value": 0.058,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.091,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t90[best model]",
       "location": "Table 8a: Brier score t=90"
     },
     {
-      "value": 0.041,
-      "artifact": "recovery_grid_metrics.parquet",
+      "value": 0.042,
+      "artifact": "landmark_recovery_metrics.parquet",
       "column": "brier_t90[km_train_baseline]",
       "location": "Table 8a: KM Brier t=90"
     },
@@ -534,71 +546,5 @@
       "location": "text: RT vs EP equivalence test CI",
       "note": "Same provenance caveat as \u0394RMSE above."
     }
-  ],
-  "RandomizationInference": {
-    "return_h1": {
-      "observed": -0.000592,
-      "placebo_mean": 0.000272,
-      "placebo_sd": 0.001508,
-      "p_randomization": 0.6699,
-      "ci95_low": -0.002526,
-      "ci95_high": 0.003519
-    },
-    "return_h5": {
-      "observed": 0.000555,
-      "placebo_mean": 0.002113,
-      "placebo_sd": 0.003721,
-      "p_randomization": 0.898,
-      "ci95_low": -0.004799,
-      "ci95_high": 0.00958
-    },
-    "return_h10": {
-      "observed": 0.00394,
-      "placebo_mean": 0.002333,
-      "placebo_sd": 0.00533,
-      "p_randomization": 0.4959,
-      "ci95_low": -0.007636,
-      "ci95_high": 0.012942
-    },
-    "return_h20": {
-      "observed": 0.004016,
-      "placebo_mean": 0.002605,
-      "placebo_sd": 0.00797,
-      "p_randomization": 0.6355,
-      "ci95_low": -0.012778,
-      "ci95_high": 0.018071
-    },
-    "volume_h1": {
-      "observed": 0.004164,
-      "placebo_mean": 0.109539,
-      "placebo_sd": 0.107086,
-      "p_randomization": 0.9808,
-      "ci95_low": -0.094422,
-      "ci95_high": 0.321098
-    },
-    "volume_h5": {
-      "observed": 0.629631,
-      "placebo_mean": 0.530104,
-      "placebo_sd": 0.434151,
-      "p_randomization": 0.4099,
-      "ci95_low": -0.304744,
-      "ci95_high": 1.402059
-    },
-    "volume_h10": {
-      "observed": 1.297949,
-      "placebo_mean": 1.007714,
-      "placebo_sd": 0.822488,
-      "p_randomization": 0.3615,
-      "ci95_low": -0.544338,
-      "ci95_high": 2.665418
-    },
-    "volume_h20": {
-      "observed": 2.890959,
-      "placebo_mean": 2.288129,
-      "placebo_sd": 1.573326,
-      "p_randomization": 0.3479,
-      "ci95_low": -0.718014,
-      "ci95_high": 5.422995
-    }
-  }
+  ]
 }

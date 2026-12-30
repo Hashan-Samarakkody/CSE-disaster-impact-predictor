@@ -35,7 +35,8 @@ sys.path.insert(0, str(ROOT))
 
 from src.evaluation.survival_metrics import (PROB_TIMES, cluster_bootstrap_ci,
                                              harrell_c_index, integrated_brier_score,
-                                             probability_calibration)
+                                             probability_calibration,
+                                             uncensored_point_errors)
 from src.evaluation.verification import build_episode_ids
 from src.models.survival_recovery import aalen_johansen_recovery, competing_risk_codes
 from src.targets.landmark_recovery import build_landmark_labels
@@ -234,7 +235,9 @@ def main(exclude_competing: bool = False) -> None:
         for name, surv in preds.items():
             median = _median_from_curve(surv)
             for j, row in enumerate(te):
-                rec = {"fold": fold_i, "event_id": int(dataset_row[row]),
+                # `row` indexes dataset.parquet, matching aspi_grid_predictions;
+                # `cohort_row` indexes the landmark cohort.
+                rec = {"fold": fold_i, "row": int(dataset_row[row]),
                        "cohort_row": int(row), "model": name,
                        "duration": float(y[row]), "event_observed": bool(observed[row]),
                        "state": cohort.loc[row, "state"],
@@ -255,7 +258,7 @@ def main(exclude_competing: bool = False) -> None:
     save_frame(pd.DataFrame(support), f"landmark_recovery_fold_support{suffix}",
                "Per fold, training and test counts of recovered, next-disaster and "
                "capped spells (reviewer A5: fold support before any model ranking).")
-    print(f"\nheld out: {oof['event_id'].nunique()} events, "
+    print(f"\nheld out: {oof['row'].nunique()} events, "
           f"{oof['model'].nunique()} specifications")
 
     # Aalen-Johansen: descriptive competing-risk baseline, reported on its own scale
@@ -296,6 +299,15 @@ def main(exclude_competing: bool = False) -> None:
                                          allow_missing_weights=True)
             row[label] = out["integrated_brier_score"]
             row[f"{label}_n_dropped"] = int(sum(out["n_dropped"].values()))
+            if label == "ibs_10_90":
+                # Per-time Brier curve and effective counts (reviewer A5).
+                for t, v in out["brier_by_time"].items():
+                    row[f"brier_t{int(t)}"] = v
+                for t, v in out["n_contributing"].items():
+                    row[f"n_at_risk_t{int(t)}"] = int(v)
+        # Point-error diagnostics on the uncensored spells only; reported beside the
+        # censoring-aware scores, never in place of them.
+        row.update(uncensored_point_errors(d_, e_, p_))
         metrics.append(row)
 
         cal = probability_calibration(d_, e_, 1.0 - S)
@@ -310,6 +322,7 @@ def main(exclude_competing: bool = False) -> None:
         mt.loc[models_only, "p_one_sided"].fillna(1.0).to_numpy(), method="holm")[1]
     mt["p_holm"] = p_holm
     mt["in_holm_family"] = models_only.to_numpy()
+    mt["holm_significant"] = (mt["p_holm"] < 0.05) & mt["c_index_beats_chance"]
     mt["verdict"] = np.where(
         mt["c_index_beats_chance"], "A - statistically supported",
         np.where(mt["c_index"] > 0.5, "B - suggestive but uncertain", "C - unsupported"))
@@ -321,8 +334,50 @@ def main(exclude_competing: bool = False) -> None:
     save_frame(pd.concat(calib, ignore_index=True),
                f"landmark_recovery_calibration{suffix}",
                "Predicted against Kaplan-Meier observed recovery probabilities, held out.")
+    save_frame(recovery_categories(oof, episodes),
+               f"landmark_recovery_category_metrics{suffix}",
+               "Pre-specified category 'recovery within 20 sessions of drawdown entry', "
+               "scored from each model's own P(T <= 20). Spells censored before the "
+               "threshold are dropped: their status at t = 20 is unknowable.")
     print(mt[["model", "n", "c_index", "ibs_10_90", "ibs_10_30", "p_holm"]]
           .to_string(index=False))
+
+
+def recovery_categories(oof: pd.DataFrame, episodes: np.ndarray,
+                        threshold: int = 20) -> pd.DataFrame:
+    """Category #1: recovery within `threshold` sessions, from each model's P(T <= t).
+
+    No separate classifier and no threshold sweep. Rows censored BEFORE the threshold
+    are dropped, the same rule the C3_recovers_in_90 label already applies.
+    """
+    from sklearn.metrics import balanced_accuracy_score, roc_auc_score
+
+    col = f"P_T_le_{threshold}"
+    rows = []
+    for name, g in oof.groupby("model", sort=False):
+        known = g["event_observed"].to_numpy(bool) | (g["duration"].to_numpy(float) > threshold)
+        g = g[known]
+        if len(g) < 8:
+            continue
+        label = (g["duration"].to_numpy(float) <= threshold).astype(int)
+        if len(np.unique(label)) < 2:
+            continue
+        prob = g[col].to_numpy(float)
+        cl = episodes[g["cohort_row"].to_numpy()]
+        lo, hi = cluster_bootstrap_ci(
+            lambda i: (roc_auc_score(label[i], prob[i])
+                       if len(np.unique(label[i])) > 1 else np.nan), cl,
+            random_state=RANDOM_STATE)
+        pred = (prob >= 0.5).astype(int)
+        rows.append({"category": f"recovery_le_{threshold}d", "model": name,
+                     "n": len(g), "n_positive": int(label.sum()),
+                     "prevalence": float(label.mean()),
+                     "roc_auc": float(roc_auc_score(label, prob)),
+                     "auc_ci_low": lo, "auc_ci_high": hi,
+                     "balanced_accuracy": float(balanced_accuracy_score(label, pred)),
+                     "beats_chance": bool(np.isfinite(lo) and lo > 0.5
+                                          and balanced_accuracy_score(label, pred) > 0.5)})
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":

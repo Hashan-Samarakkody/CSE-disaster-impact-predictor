@@ -190,7 +190,7 @@ def main():
         splits = pickle.load(f)
 
     import pathlib
-    recovery_excl_path = artifact_file("recovery_grid_metrics_excl_competing.parquet")
+    recovery_excl_path = artifact_file("landmark_recovery_metrics_excl_competing.parquet")
     has_excl_competing = pathlib.Path(str(recovery_excl_path)).exists()
 
     df = build_sample_accounting(dataset, splits, has_excl_competing, recovery_excl_path)

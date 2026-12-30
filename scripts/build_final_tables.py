@@ -57,15 +57,15 @@ def build_y1_table() -> pd.DataFrame:
 
 
 def build_y3_table() -> pd.DataFrame:
-    m = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
-    cal = pd.read_parquet(artifact_file("recovery_probability_calibration.parquet"))
+    m = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
+    cal = pd.read_parquet(artifact_file("landmark_recovery_calibration.parquet"))
     worst_gap = (cal.assign(g=cal["calibration_gap"].abs())
                     .groupby("model")["g"].max().rename("max_abs_calibration_gap"))
     m = m.merge(worst_gap, left_on="model", right_index=True, how="left")
     m["C_index_CI"] = [f"[{lo:.3f}, {hi:.3f}]" for lo, hi
                        in zip(m["c_index_ci_low"], m["c_index_ci_high"])]
     out = m.rename(columns={
-        "c_index": "C_index", "integrated_brier_score": "Integrated_Brier_Score",
+        "c_index": "C_index", "ibs_10_90": "Integrated_Brier_Score",
         "median_abs_error_uncensored": "Median_abs_error_uncensored",
         "mae_uncensored": "MAE_uncensored_diagnostic",
         "rmse_uncensored": "RMSE_uncensored_diagnostic",
@@ -73,7 +73,7 @@ def build_y3_table() -> pd.DataFrame:
     # The censoring-aware columns are the result; the point errors are kept only over the
     # genuinely observed recoveries and are named so no reader can mistake them (T3).
     out.insert(1, "result_class", "primary (censoring-aware survival)")
-    out["source_artifact"] = "recovery_grid_metrics.parquet"
+    out["source_artifact"] = "landmark_recovery_metrics.parquet"
     return out[["model", "result_class", "n", "n_recovered", "n_censored", "C_index",
                 "C_index_CI", "Integrated_Brier_Score", "Median_abs_error_uncensored",
                 "MAE_uncensored_diagnostic", "RMSE_uncensored_diagnostic",
@@ -129,7 +129,7 @@ def main():
     best = (y1.sort_values("RMSE").groupby(["horizon", "info_set"], as_index=False).first()
               .sort_values(["horizon", "info_set"]))
     direction = pd.read_parquet(artifact_file("aspi_direction_metrics.parquet"))
-    cats = pd.read_parquet(artifact_file("recovery_category_metrics.parquet")).sort_values(
+    cats = pd.read_parquet(artifact_file("landmark_recovery_category_metrics.parquet")).sort_values(
         "roc_auc", ascending=False)
 
     text = [
@@ -158,7 +158,7 @@ def main():
     print(f"Y1 configurations significant on a single test: "
           f"{int(y1['significant_single_test'].sum())} / {len(y1)}")
     print(f"Y3 models with a C-index CI excluding 0.5: "
-          f"{int((pd.read_parquet(artifact_file('recovery_grid_metrics.parquet'))['c_index_beats_chance']).sum())}")
+          f"{int((pd.read_parquet(artifact_file('landmark_recovery_metrics.parquet'))['c_index_beats_chance']).sum())}")
 
 
 if __name__ == "__main__":

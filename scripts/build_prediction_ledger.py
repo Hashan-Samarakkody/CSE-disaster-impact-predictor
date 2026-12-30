@@ -1,7 +1,7 @@
 """Build prediction_ledger.parquet — full per-event prediction log.
 
 Rebuilt from aspi_grid_predictions.parquet (authoritative) and
-recovery_grid_predictions.parquet. No pickle files are loaded (R7).
+landmark_recovery_predictions.parquet. No pickle files are loaded (R7).
 Train-fold indices are derived from the walk-forward constants used by
 run_aspi_return_grid.py: sliding window, train=30, test=10, step=10.
 
@@ -127,8 +127,8 @@ def main():
 
     df_y1 = pd.DataFrame(rows_y1)
 
-    # --- Y3 from recovery_grid_predictions ---
-    rgp = pd.read_parquet(artifact_file("recovery_grid_predictions.parquet"))
+    # --- Y3 from landmark_recovery_predictions ---
+    rgp = pd.read_parquet(artifact_file("landmark_recovery_predictions.parquet"))
 
     rows_y3 = []
     for _, pred_row in rgp.iterrows():
@@ -196,7 +196,7 @@ def main():
 
     save_frame(df, "prediction_ledger",
                note=f"Full prediction log rebuilt {run_ts}. Y1 from aspi_grid_predictions; "
-                    f"Y3 from recovery_grid_predictions. No pickle. "
+                    f"Y3 from landmark_recovery_predictions. No pickle. "
                     f"code_commit={code_commit} run_id={run_id} data_hash={data_hash[:16]}. "
                     f"Reconciliation: 0 mismatches confirmed.")
 

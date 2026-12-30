@@ -159,7 +159,7 @@ for _, r in y2_models.iterrows():
         f"target=Y2, model={r['model']}")
 
 # ── Y3 recovery ───────────────────────────────────────────────────────────────
-rg = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
+rg = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
 ds = pd.read_parquet(artifact_file("dataset.parquet"))
 n_total = len(ds)
 n_observed = int(ds["Y3_event_observed"].sum()) if "Y3_event_observed" in ds.columns else None
@@ -177,16 +177,16 @@ if n_censored:
 # Best survival model
 best_surv = rg.sort_values("c_index", ascending=False).head(1).iloc[0]
 row("Y3_recovery", f"best_c_index_{best_surv['model']}",
-    f"{best_surv.c_index:.4f}", "recovery_grid_metrics.parquet", "c_index",
+    f"{best_surv.c_index:.4f}", "landmark_recovery_metrics.parquet", "c_index",
     f"model={best_surv['model']}")
 row("Y3_recovery", f"best_c_ci_low_{best_surv['model']}",
-    f"{best_surv.c_index_ci_low:.4f}", "recovery_grid_metrics.parquet", "c_index_ci_low",
+    f"{best_surv.c_index_ci_low:.4f}", "landmark_recovery_metrics.parquet", "c_index_ci_low",
     f"model={best_surv['model']}")
 row("Y3_recovery", f"best_c_ci_high_{best_surv['model']}",
-    f"{best_surv.c_index_ci_high:.4f}", "recovery_grid_metrics.parquet", "c_index_ci_high",
+    f"{best_surv.c_index_ci_high:.4f}", "landmark_recovery_metrics.parquet", "c_index_ci_high",
     f"model={best_surv['model']}")
 row("Y3_recovery", "n_holm_significant_survival",
-    str(int(rg.holm_significant.sum())), "recovery_grid_metrics.parquet", "holm_significant", "")
+    str(int(rg.holm_significant.sum())), "landmark_recovery_metrics.parquet", "holm_significant", "")
 row("Y3_recovery", "baseline_naive_zero_excluded",
     "True — zero sessions is not a valid recovery duration",
     "src/evaluation/verification.py", "DEFAULT_BASELINES", "Y3_ASPI_Recovery_Time")
@@ -196,7 +196,7 @@ km_row = rg[rg.model == "km_train_baseline"]
 if len(km_row):
     k = km_row.iloc[0]
     row("Y3_recovery", "km_baseline_c_index", f"{k.c_index:.4f}",
-        "recovery_grid_metrics.parquet", "c_index", "model=km_train_baseline")
+        "landmark_recovery_metrics.parquet", "c_index", "model=km_train_baseline")
 
 # ── CIF baseline ─────────────────────────────────────────────────────────────
 cif = pd.read_parquet(artifact_file("recovery_cif_baseline.parquet"))

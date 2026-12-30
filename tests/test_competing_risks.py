@@ -85,14 +85,14 @@ def test_no_recovery_at_all_leaves_the_curve_flat():
 
 
 def test_the_recovery_grid_carries_a_competing_risks_arm():
-    path = artifact_file("recovery_grid_metrics.parquet")
+    path = artifact_file("landmark_recovery_metrics.parquet")
     if not path.exists():
         pytest.skip("run scripts/run_recovery_survival_grid.py first")
     metrics = pd.read_parquet(path).set_index("model")
     assert "aalen_johansen_competing_risks" in metrics.index
     assert "km_train_baseline" in metrics.index
 
-    calibration = pd.read_parquet(artifact_file("recovery_probability_calibration.parquet"))
+    calibration = pd.read_parquet(artifact_file("landmark_recovery_calibration.parquet"))
     both = calibration[calibration["model"].isin(
         ["aalen_johansen_competing_risks", "km_train_baseline"])]
     wide = both.pivot(index="t", columns="model", values="predicted_P_T_le_t")
@@ -105,11 +105,11 @@ def test_the_recovery_grid_carries_a_competing_risks_arm():
 def test_the_exclusion_sensitivity_run_is_written_separately():
     """T2 requires the drop-them treatment beside the model-them treatment, in its own
     artifact so neither overwrites the other."""
-    path = artifact_file("recovery_grid_metrics_excl_competing.parquet")
+    path = artifact_file("landmark_recovery_metrics_excl_competing.parquet")
     if not path.exists():
         pytest.skip("run scripts/run_recovery_survival_grid.py first")
     excluded = pd.read_parquet(path)
-    primary = pd.read_parquet(artifact_file("recovery_grid_metrics.parquet"))
+    primary = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
     assert excluded["n"].max() < primary["n"].max()
     assert set(excluded["model"]) == set(primary["model"])
 

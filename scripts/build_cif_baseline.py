@@ -2,7 +2,7 @@
 
 Adds a CIF (Cumulative Incidence Function) baseline alongside the KM median.
 The KM CIF = 1 - S_KM(t) is already embedded in km_train_baseline rows of
-recovery_grid_predictions.parquet (P_T_le_t columns).  This script extracts it,
+landmark_recovery_predictions.parquet (P_T_le_t columns).  This script extracts it,
 adds Greenwood-based CI, and emits recovery_cif_baseline.parquet.
 
 Columns: model, horizon, cif_estimate, ci_low, ci_high, n_at_risk, n_events,
@@ -60,7 +60,7 @@ def _km_at_t(durations, events, t):
 
 
 def main():
-    preds = pd.read_parquet(artifact_file("recovery_grid_predictions.parquet"))
+    preds = pd.read_parquet(artifact_file("landmark_recovery_predictions.parquet"))
     dataset = pd.read_parquet(artifact_file("dataset.parquet")).reset_index(drop=True)
 
     # Full held-out durations and events (pooled across folds)
@@ -100,7 +100,7 @@ def main():
                ("Explicit cumulative-incidence (CIF) baseline for Y3 recovery. "
                 "CIF = 1 - KM(t) fitted on pooled held-out events with Greenwood CI. "
                 "Equivalent to the km_train_baseline P_T_le_t column but with uncertainty. "
-                "Companion to recovery_grid_metrics and survival_discrimination."))
+                "Companion to landmark_recovery_metrics and survival_discrimination."))
 
     if not fold_out.empty:
         save_frame(fold_out, "recovery_cif_baseline_by_fold",

@@ -71,7 +71,7 @@ def main() -> None:
     print(f"cohort under the thesis rule: "
           f"{int(flags['in_cohort_here'].sum()) - len(excluded)}")
 
-    oof = pd.read_parquet(artifact_file("recovery_grid_predictions.parquet"))
+    oof = pd.read_parquet(artifact_file("landmark_recovery_predictions.parquet"))
     drop = set(excluded["event_id"].tolist())
     if not drop:
         return
