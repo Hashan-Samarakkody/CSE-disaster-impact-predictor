@@ -1,0 +1,32 @@
+{
+  "written_utc": "2026-12-30T10:07:46+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "landmark_recovery_labels",
+  "rows": 74,
+  "columns": [
+    "event_id",
+    "event_date",
+    "state",
+    "drawdown_session",
+    "duration",
+    "event_observed",
+    "recovery_session",
+    "follow_up_end",
+    "label_end_date",
+    "in_cohort"
+  ],
+  "note": "Landmark recovery labels timed from drawdown entry. 74 events; the cohort excludes no-drawdown events and one event overtaken before its own drawdown entry (dissertation Ch. 4.3)."
+}

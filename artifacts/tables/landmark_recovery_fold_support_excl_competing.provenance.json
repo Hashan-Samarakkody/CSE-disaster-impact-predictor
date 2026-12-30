@@ -1,0 +1,31 @@
+{
+  "written_utc": "2026-12-30T10:09:58+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "landmark_recovery_fold_support_excl_competing",
+  "rows": 4,
+  "columns": [
+    "fold",
+    "n_train",
+    "n_test",
+    "train_recovered",
+    "train_next_disaster",
+    "train_capped",
+    "test_recovered",
+    "test_next_disaster",
+    "test_capped"
+  ],
+  "note": "Per fold, training and test counts of recovered, next-disaster and capped spells (reviewer A5: fold support before any model ranking)."
+}

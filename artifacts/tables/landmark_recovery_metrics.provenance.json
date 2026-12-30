@@ -1,0 +1,38 @@
+{
+  "written_utc": "2026-12-30T10:08:57+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "landmark_recovery_metrics",
+  "rows": 9,
+  "columns": [
+    "model",
+    "n",
+    "n_recovered",
+    "n_censored",
+    "c_index",
+    "c_index_ci_low",
+    "c_index_ci_high",
+    "p_one_sided",
+    "c_index_beats_chance",
+    "ibs_10_90",
+    "ibs_10_90_n_dropped",
+    "ibs_10_30",
+    "ibs_10_30_n_dropped",
+    "p_holm",
+    "in_holm_family",
+    "verdict"
+  ],
+  "note": "Concordance and integrated Brier (10-90 primary, 10-30 supplementary) per landmark specification. Aalen-Johansen is excluded: see landmark_recovery_aj_cif."
+}
