@@ -1,0 +1,115 @@
+{
+  "commit": "48ed51eb876d617cd046e991968bff4039a9df55",
+  "commit_short": "48ed51e",
+  "generated_utc": "2026-12-31T09:58:34Z",
+  "inputs": {
+    "artifacts/models/final_classifiers.pkl": {
+      "bytes": 771751,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "44607c655d083a79ec64eff9a1d38f3799986ac744c2a8f373ebfea718b193a8"
+    },
+    "artifacts/models/final_hurdle_model.pkl": {
+      "bytes": 245673,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "7afa1256f78556ae36537c0fccff6684d63eed572790e56f384d353bbc7f661d"
+    },
+    "artifacts/models/final_rf_models.pkl": {
+      "bytes": 1595898,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "01fc613cb714b672f5946681a1dbdd09a765672198d05ad108b8bf4c00e22fff"
+    },
+    "artifacts/models/pca_ablation_results.pkl": {
+      "bytes": 5895,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "a35e6458716455a05f1732158e592e01708873690b50b35021c080f9b1448f5f"
+    },
+    "artifacts/models/results_ablations.pkl": {
+      "bytes": 51948,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "3ec17d2485d21231931c4bbff0990ae19351fbf17f5d9d45f2c53b5fd4a85b55"
+    },
+    "artifacts/models/results_classification.pkl": {
+      "bytes": 10134,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "c78c431123d3833a345bf4165078eb8f943b92cb6bc30ff51e8e5fccbba1760e"
+    },
+    "artifacts/models/results_regression.pkl": {
+      "bytes": 38885,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "8f19b1c8633547b2cb45d835894666c4d78634731ee5136c68a4e642949c37c3"
+    },
+    "artifacts/models/results_sector.pkl": {
+      "bytes": 61525,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "055e2677aa2b80399f5267972f823dc7adff898279bbe304568a04c38b7b5fe8"
+    },
+    "artifacts/models/selected_features.pkl": {
+      "bytes": 875,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "23d845a5851b46719079ea1f640f87d0f3a04b85a51da3b1e0c058db9357628b"
+    },
+    "artifacts/models/splits.pkl": {
+      "bytes": 1712,
+      "group": "model_pickle",
+      "note": "hashed, never loaded: written under scikit-learn 1.5.2 (R7)",
+      "sha256": "bb3988ceb7bae746a26b44cc9307ca43abd5a4e5c6c68f3186da31d7fad04d22"
+    },
+    "artifacts/results/feature_spec.json": {
+      "bytes": 5285,
+      "group": "data",
+      "note": "the frozen real-time and ex-post information sets",
+      "sha256": "35776277cf5a64bffc7637bbdab79f277b399880e8774f4932fb50fc974b3cc9"
+    },
+    "artifacts/results/frozen_baseline.json": {
+      "bytes": 209991,
+      "group": "data",
+      "note": "the Y2 turnover guard; test_volume_target_frozen.py compares against it",
+      "sha256": "e14bbc260d0172f548e6a13c511dc2bd10b4a86e91543f85512b3078fcb961ab"
+    },
+    "artifacts/tables/aspi_expected_return_market_only.parquet": {
+      "bytes": 6712,
+      "group": "data",
+      "note": "market-only expected returns used as a benchmark in the return grid",
+      "sha256": "14e4e4c036b9b7b1c724b269ca17280b0eb450ca911037aea6d834a1b255144f"
+    },
+    "artifacts/tables/dataset.parquet": {
+      "bytes": 158665,
+      "group": "data",
+      "note": "74 events with targets and predictors; read by every modelling stage",
+      "sha256": "1dca8c78e0afecce2e59a50c493eea4f5e92cebb3e3b92ff15434b35e53f2345"
+    },
+    "artifacts/tables/market.parquet": {
+      "bytes": 140890,
+      "group": "data",
+      "note": "ASPI daily series underlying the return grid",
+      "sha256": "5a4bdd1e1569de1eadffcd9b36c1b6bd57b816349c57eda6ce14bab29d0349e1"
+    },
+    "artifacts/tables/market_feats.parquet": {
+      "bytes": 1755881,
+      "group": "data",
+      "note": "daily market features; the event study and placebo analyses read it",
+      "sha256": "3bf7e4fae5cb66a5b49899017716910a259c0d4222c487de5ef4bf99ff0a50ce"
+    },
+    "artifacts/tables/sp500.parquet": {
+      "bytes": 123732,
+      "group": "data",
+      "note": "market factor for the single-index abnormal-return model",
+      "sha256": "8235bac7e080df4a5985292d6a40ab856cf4c88208a1f0c68f2edc8c13e891ad"
+    }
+  },
+  "missing": [],
+  "n_data_inputs": 7,
+  "n_inputs": 17,
+  "n_model_pickles": 10,
+  "specification_note": "The change specification refers to 11 hashes. This repository yields 7 data inputs and 10 model pickles; neither is 11, and the specification's set cannot be reconstructed from the code.",
+  "working_tree_clean": false
+}

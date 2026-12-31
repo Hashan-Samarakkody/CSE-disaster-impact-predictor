@@ -103,9 +103,10 @@ Two distinct sets, covering two different stages. Neither subsumes the other.
 | Set | Covers | Location |
 |---|---|---|
 | Raw inputs | the 27 raw downloaded files as retrieved | `docs/data_sources.md` |
-| Derived outputs | 132 artifacts the manuscript reads, plus any final PDFs | `artifacts/results/r7_output_hashes.json` |
+| Frozen derived inputs | 7 data artifacts and 10 model pickles the pipeline reads but never rebuilds | `artifacts/results/r7_input_hashes.json` |
+| Derived outputs | 139 artifacts the manuscript reads, plus any final PDFs | `artifacts/results/r7_output_hashes.json` |
 
-Output hashes break down as 82 tables, 35 figures, 7 results, 8 superseded. Pass PDF
+Output hashes break down as 86 tables, 38 figures, 7 results, 8 superseded. Pass PDF
 paths to `scripts/hash_outputs.py` to add the final documents before submission.
 
 Provenance sidecars are excluded from hashing: they record a retrieval timestamp, so
@@ -114,8 +115,18 @@ they differ between otherwise identical runs and would make every manifest look 
 A changed output hash against an unchanged commit means an artifact was edited by hand
 rather than regenerated.
 
-`r7_input_hashes.json`, which the change specification refers to for frozen derived
-inputs, is not present in this checkout.
+**The input count does not match the specification, and was not made to.** The change
+specification refers to "the 11 hashes in `r7_input_hashes.json`". `scripts/hash_inputs.py`
+finds 7 frozen data artifacts — `dataset`, `market`, `market_feats`, `sp500`,
+`feature_spec`, `frozen_baseline`, `aspi_expected_return_market_only` — and 10 model
+pickles in `artifacts/models/`. Neither group is 11, and the specification's set cannot be
+reconstructed from the code. The counts are reported as found; padding or trimming either
+group to reach 11 would make the file agree with the specification and disagree with the
+repository. `tests/test_input_hashes_r8.py` asserts no pipeline stage writes anything the
+list calls frozen, which is the property that would actually be worth catching.
+
+The model pickles are hashed and never loaded: they were written under scikit-learn 1.5.2
+against an environment now running 1.9.1, and R7 forbids unpickling them.
 
 ## Known limitations
 

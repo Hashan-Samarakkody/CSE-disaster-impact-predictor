@@ -635,3 +635,45 @@ Against the current `SCSE2027_Paper.pdf`, what remains is six items, all genuine
 already known: no Times New Roman (Liberation Serif substituted throughout, now named face
 by face), the IEEE copyright placeholder, the mixed-sample Table III on page 3, and the two
 forbidden phrases. Output saved to `docs/audit/paper/check_paper_pdf.txt`.
+
+## R8 (A1, A7/RC-03): frozen-input hashes
+
+`scripts/hash_inputs.py` → `artifacts/results/r7_input_hashes.json`. A frozen derived
+input is an artifact built in an earlier data-preparation phase and then held fixed: no
+stage in `run_all.py` regenerates it, so a change to one is a change to the study's
+inputs, not its results.
+
+Seven data artifacts qualify — `dataset`, `market`, `market_feats`, `sp500`,
+`feature_spec`, `frozen_baseline`, `aspi_expected_return_market_only` — plus the ten model
+pickles under `artifacts/models/`, hashed and never loaded, since they were written under
+scikit-learn 1.5.2 and R7 forbids unpickling them.
+
+**The count does not match the specification, and was not made to.** The specification
+refers to "the 11 hashes in `r7_input_hashes.json`". The repository yields 7 and 10.
+Padding or trimming either group to reach 11 would make the file agree with the
+specification and disagree with the repository, so the counts are reported as found and
+the discrepancy is recorded in the artifact itself, in the manifest and here. If the
+reviewer's set of 11 can be named, the list is one dictionary in the script.
+
+Membership is listed explicitly rather than discovered by scanning. A producer that names
+its output with an f-string is invisible to a scan, and a generated artifact silently
+reclassified as frozen would make this file assert the opposite of the truth.
+`tests/test_input_hashes_r8.py` asserts instead the property worth catching: that no
+pipeline stage writes anything the list calls frozen.
+
+README and release manifest now describe three checksum sets, not two.
+
+## R8 (A7/RP-05, A1/RP-07): anonymity checklist and publication decision record
+
+`docs/audit/paper/anonymity_checklist.md` — eleven checks, each with the command that
+runs it. Seven are `pending` on the blind build target in `manuscript/Makefile`, which
+needs the absent manuscript tree; four are read-and-judge steps no script can close. One
+finding already in hand bears on anonymity: the current PDF embeds Liberation Serif, which
+identifies the build machine as LibreOffice on Linux.
+
+`docs/publication_decision.md` — the venue, deadline, degree-office requirement and
+supervisor decision are recorded as `TO BE SUPPLIED`, because none of them exists in this
+repository and a plausible-looking date here would propagate into the submission. What is
+settled is written down: the one-archival-venue-at-a-time rule, why a dissertation deposit
+does not normally conflict with it, and the EM-DAT redistribution constraint that the
+availability sentence must carry.

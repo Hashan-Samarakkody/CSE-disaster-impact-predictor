@@ -212,13 +212,18 @@ artifacts, then runs the test suite, and aborts on the first failure. Add
 hours to rebuild. `scripts/run_all.py` is the orchestration underneath and can be called
 directly on platforms without a POSIX shell.
 
-**Two separate sets of checksums, covering two different stages.** They are not
-alternatives and neither subsumes the other:
+**Three separate sets of checksums, covering three different stages.** They are not
+alternatives and none subsumes another:
 
 | Where | Covers | Written by |
 |---|---|---|
 | `docs/data_sources.md` | the 27 **raw downloaded files**, as retrieved from their sources | recorded at retrieval |
+| `artifacts/results/r7_input_hashes.json` | the **frozen derived inputs**: artifacts the pipeline reads but no stage rebuilds | `python -m scripts.hash_inputs` |
 | `artifacts/results/r7_output_hashes.json` | every **derived artifact** the manuscript reads, plus any final PDFs | `python -m scripts.hash_outputs` |
+
+A changed input hash means the study's inputs moved, which invalidates the outputs. A
+changed output hash against unchanged inputs means an artifact was edited by hand rather
+than regenerated.
 
 A changed output hash against an unchanged commit means an artifact was edited by hand
 rather than regenerated, which is exactly what the manifest exists to surface.
