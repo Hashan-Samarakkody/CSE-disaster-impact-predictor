@@ -17,13 +17,21 @@ python -m scripts.hash_outputs            # add PDF paths to hash the final docu
 |---|---|
 | Branch | `main` |
 | Commit at pipeline run | `310d715` |
-| Latest release tag | `v1.5-revision7` |
+| Release tag | `v1.6-revision8` (annotated, at `36c723c`) |
+| Previous tag | `v1.5-revision7` |
 | Reproduction command | `bash scripts/reproduce_r7.sh` |
 | Orchestrator | `scripts/run_all.py` (10 stages, fail-closed) |
 | Stage log | `artifacts/logs/run_all_20261231_085001.txt`, `run_all_latest.json` |
 
-The tag `v1.5-revision7` predates the R8 commits. **No R8 tag has been cut**; tagging is
-RC-03's final step and is deliberately left until the release is approved.
+`v1.6-revision8` is the R8 release tag, cut at `36c723c` after the green pipeline run.
+`v1.5-revision7` predates every R8 commit.
+
+`r7_output_hashes.json` records `310d715` as the commit it was generated at, because the
+pipeline ran against that tree and its outputs were committed in `36c723c`. Re-hashing the
+tagged tree confirms all 133 recorded artifacts are byte-identical at `36c723c`, so the
+checksum set describes the tag. The single exception is `r7_output_hashes.json` itself: it
+lists its own hash, taken before the file was written, so that one entry can never verify.
+A re-verification script must skip it.
 
 ## Environment
 

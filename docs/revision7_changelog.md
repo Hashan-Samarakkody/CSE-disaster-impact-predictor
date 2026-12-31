@@ -514,3 +514,15 @@ The `manuscript/` tree is the hard blocker. It is not reconstructed from the V3 
 purpose: re-typing 119 pages of the dissertation would introduce transcription drift
 into the very text the reviewer wants held to a single canonical source. It has to come
 from the original editable sources.
+
+### R8 release tag
+
+`v1.6-revision8` cut as an annotated tag at `36c723c`, the commit carrying the green
+10-stage pipeline run, 302 passing tests, `verify_reported_numbers` 30/30 and
+`verify_r7_numbers` 470/470. Completes RC-03's final step.
+
+`docs/release_manifest_r7.md` updated: the identity block now names the tag, and the note
+that no R8 tag existed is replaced by a verification result. Re-hashing the tagged tree
+against `r7_output_hashes.json` reproduces all 133 recorded artifacts byte for byte. The
+one entry that cannot verify is the hash file's own, which records a hash taken before the
+file was written; a re-verification script must skip it.
