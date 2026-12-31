@@ -172,3 +172,14 @@ def test_descriptive_table_flags_its_event_set_mismatch():
     assert not vol["event_sets_match"].any(), (
         "the turnover mismatch is the reason the reference analysis exists; "
         "if it has been fixed upstream, update this test and the changelog")
+
+
+def test_paper_pdf_checker_self_test_passes():
+    """RP-04: the checklist tool's own worked examples must hold."""
+    import subprocess
+    tool = ROOT / "tools" / "check_paper_pdf.py"
+    if not tool.exists():
+        pytest.skip("tools/check_paper_pdf.py not present")
+    proc = subprocess.run([sys.executable, str(tool), "--self-test"],
+                          capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr

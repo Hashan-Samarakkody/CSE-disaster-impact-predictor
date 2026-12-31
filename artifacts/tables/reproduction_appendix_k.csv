@@ -1,0 +1,30 @@
+section,source,item,detail,status
+audit,thesis_release_audit,Abstract missing candidate return reference p,.717,open
+audit,thesis_release_audit,Abstract missing candidate turnover reference p,.719,open
+audit,thesis_release_audit,Abstract missing candidate best concordance,0.658,open
+audit,thesis_release_audit,Abstract missing candidate direction adjusted reference p,.010,open
+audit,thesis_release_audit,REVIEW old return placebo p,"PDF pages 2, 11, 43, 67",open
+audit,thesis_release_audit,REVIEW old turnover placebo p,"PDF pages 2, 11, 67",open
+audit,thesis_release_audit,REVIEW old survival best C,"PDF pages 2, 45, 53, 67",open
+audit,thesis_release_audit,REVIEW old direction Holm p,"PDF pages 2, 11, 46, 67, 95",open
+audit,thesis_release_audit,REVIEW old release commit,"PDF pages 41, 92, 94, 101",open
+audit,thesis_release_audit,Expected release commit 54491b2 not present,,open
+audit,conference_release_audit,Times New Roman not detected; inspect template/font,,open
+audit,conference_release_audit,Generic IEEE copyright placeholder,verify instructions,open
+audit,conference_release_audit,Page 3,check distinct 66-event descriptive and 61-event matched-reference rows in Table III/Fig. 1,open
+audit,conference_release_audit,Overclaim,when every onset is known,open
+audit,conference_release_audit,Overclaim,resolves the disagreement,open
+audit,conference_release_audit,Thesis abstract missing candidate return reference p,.717,open
+audit,conference_release_audit,Thesis abstract missing candidate turnover reference p,.719,open
+audit,conference_release_audit,Thesis abstract missing candidate best concordance,0.658,open
+audit,conference_release_audit,Thesis abstract missing candidate direction adjusted reference p,.010,open
+fold,landmark_recovery_fold_support,fold=0,n_train=26; n_test=6; train_recovered=20; train_next_disaster=2; train_capped=4; test_recovered=4; test_next_disaster=1; test_capped=1,reported
+fold,landmark_recovery_fold_support,fold=1,n_train=23; n_test=7; train_recovered=17; train_next_disaster=2; train_capped=4; test_recovered=5; test_next_disaster=1; test_capped=1,reported
+fold,landmark_recovery_fold_support,fold=2,n_train=21; n_test=5; train_recovered=15; train_next_disaster=2; train_capped=4; test_recovered=3; test_next_disaster=2; test_capped=0,reported
+fold,landmark_recovery_fold_support,fold=3,n_train=18; n_test=4; train_recovered=12; train_next_disaster=4; train_capped=2; test_recovered=2; test_next_disaster=2; test_capped=0,reported
+event_set,verify_r7_numbers,ledger_rows,18998,reported
+event_set,verify_r7_numbers,ledger_events,40,reported
+event_set,verify_r7_numbers,n_specifications_reconciled,470,reported
+event_set,verify_r7_numbers,max_abs_rmse_difference,0.0,reported
+event_set,verify_r7_numbers,targets_in_ledger,"[""Y1_ASPI_10D_Forward_LogReturn_Pct"", ""Y1_ASPI_15D_Forward_LogReturn_Pct"", ""Y1_ASPI_1D_Forward_LogReturn_Pct"", ""Y1_ASPI_20D_Forward_LogReturn_Pct"", ""Y1_ASPI_5D_Forward_LogReturn_Pct"", ""Y3_ASPI_Recovery_Time""]",reported
+event_set,verify_r7_numbers,targets_not_in_ledger,"[""Y2_5D_Forward_AbnormalVolume_LogRatio""]",reported

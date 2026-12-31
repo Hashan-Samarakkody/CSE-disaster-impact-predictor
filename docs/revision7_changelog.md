@@ -602,3 +602,36 @@ from artifacts alone:
   incidence.
 - `fig_r7_recovery_calibration.png` — titled as held-out, with N read from the predictions
   artifact (22) rather than hard-coded.
+
+## R8 (B2, B4/RC-10): Appendix K reproduction table
+
+`scripts/build_reproduction_table.py` → `reproduction_appendix_k.{parquet,csv}`, 29 rows
+in three sections: 19 open findings copied verbatim from the reviewer's two audit tools
+under `docs/audit/`, 4 per-fold support rows from `landmark_recovery_fold_support.parquet`,
+and 6 event-set verification results from `r7_numbers.json`.
+
+Findings are copied, not judged. An audit line stays `open` however stale it looks: those
+outputs were produced against specific PDFs and the script cannot know whether the PDFs
+have since been rebuilt. The docstring says to rerun the audit tools and this script
+together.
+
+## R8 (A7/RP-04): SCSE submission checklist
+
+`tools/check_paper_pdf.py` runs `tools/audit/conference_release_audit.py` unchanged and
+adds what it does not cover: font exclusivity, references alone on the last page, abstract
+≤ 300 words, ≤ 5 keywords, and sequential TABLE/Fig. numbering. The reviewer's script stays
+untouched as the record of what was asked for.
+
+Needs PyMuPDF, so it runs from `.venv-audit`, not the analysis environment.
+
+**Two of its first findings were its own fault, not the paper's.** Reading the PDF with
+PyMuPDF's `sort=True` interleaves the two columns of an IEEE template line by line. That
+made the abstract appear to run to 501 words by sweeping in the start of the body, and made
+Table VII look as though it preceded Table VI because that is where the captions sit on the
+page. `_column_text` now splits blocks at the page midpoint and reads each column top to
+bottom. Both findings disappeared; the checks were corrected rather than relaxed.
+
+Against the current `SCSE2027_Paper.pdf`, what remains is six items, all genuine and all
+already known: no Times New Roman (Liberation Serif substituted throughout, now named face
+by face), the IEEE copyright placeholder, the mixed-sample Table III on page 3, and the two
+forbidden phrases. Output saved to `docs/audit/paper/check_paper_pdf.txt`.

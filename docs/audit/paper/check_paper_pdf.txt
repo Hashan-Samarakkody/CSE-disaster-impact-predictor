@@ -1,0 +1,28 @@
+F:\CSE-disaster-impact-predictor\.venv-audit\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+F:\CSE-disaster-impact-predictor\.venv-audit\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Embedded fonts: ['BAAAAA+LiberationSerif', 'CAAAAA+LiberationSerif-BoldItalic', 'DAAAAA+LiberationSerif-Bold', 'EAAAAA+LiberationSerif-Italic', 'FAAAAA+DejaVuSerif']
+Four exceedances / 5,000: raw reference p = 0.0009998000399920016 ; adjusted for ten if smallest = 0.009998000399920015
+Do not infer formal validity from these calculations.
+CHECK: Times New Roman not detected; inspect template/font
+CHECK: Generic IEEE copyright placeholder: verify instructions
+CHECK: Page 3: check distinct 66-event descriptive and 61-event matched-reference rows in Table III/Fig. 1
+CHECK: Overclaim: when every onset is known
+CHECK: Overclaim: resolves the disagreement
+CHECK: Thesis abstract missing candidate return reference p: .717
+CHECK: Thesis abstract missing candidate turnover reference p: .719
+CHECK: Thesis abstract missing candidate best concordance: 0.658
+CHECK: Thesis abstract missing candidate direction adjusted reference p: .010
+
+10 item(s) to address:
+  CHECK: Times New Roman not detected; inspect template/font
+  CHECK: Generic IEEE copyright placeholder: verify instructions
+  CHECK: Page 3: check distinct 66-event descriptive and 61-event matched-reference rows in Table III/Fig. 1
+  CHECK: Overclaim: when every onset is known
+  CHECK: Overclaim: resolves the disagreement
+  CHECK: Thesis abstract missing candidate return reference p: .717
+  CHECK: Thesis abstract missing candidate turnover reference p: .719
+  CHECK: Thesis abstract missing candidate best concordance: 0.658
+  CHECK: Thesis abstract missing candidate direction adjusted reference p: .010
+  CHECK: Non-Times face embedded: ['BAAAAA+LiberationSerif', 'CAAAAA+LiberationSerif-BoldItalic', 'DAAAAA+LiberationSerif-Bold', 'EAAAAA+LiberationSerif-Italic', 'FAAAAA+DejaVuSerif']. LibreOffice substitutes Liberation Serif when Times New Roman is absent; export from Word or install the font, then rerun.

@@ -1,0 +1,27 @@
+{
+  "written_utc": "2026-12-31T09:09:33+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.2",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1",
+    "torch": "not installed",
+    "statsmodels": "0.14.4",
+    "shap": "0.52.0",
+    "matplotlib": "3.9.2",
+    "wbgapi": "1.0.14",
+    "yfinance": "1.6.0"
+  },
+  "artifact": "reproduction_appendix_k",
+  "rows": 29,
+  "columns": [
+    "section",
+    "source",
+    "item",
+    "detail",
+    "status"
+  ],
+  "note": "Appendix K reproduction ledger: audit findings against the submitted PDFs, per-fold landmark support, and the event-set verification result. Audit findings are copied verbatim from docs/audit/ and are only as current as the run that produced those files."
+}

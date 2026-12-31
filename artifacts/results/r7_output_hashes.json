@@ -385,6 +385,16 @@
       "group": "tables",
       "sha256": "898cd545630e6c3276e409850a4a6e5847fb19711603dd53cb202b96b7a1c80f"
     },
+    "artifacts/tables/reproduction_appendix_k.csv": {
+      "bytes": 3139,
+      "group": "tables",
+      "sha256": "79e630b734aa6e3388550a4360c094f47863b30e2296e8e9ab5d470702465b1a"
+    },
+    "artifacts/tables/reproduction_appendix_k.parquet": {
+      "bytes": 4999,
+      "group": "tables",
+      "sha256": "d8705a3b7e4e25f80f412c6ace6607f7d190d3227e3541349d6ffa5c0826580f"
+    },
     "artifacts/tables/robustness_suite.parquet": {
       "bytes": 9131,
       "group": "tables",
@@ -686,9 +696,9 @@
       "sha256": "f4b865ba2bf35da9a731326c2407a04d45d0ef5b01393787fc3639dda0267bb2"
     }
   },
-  "commit": "b9efda481eeb6d54ba25ffee9845368d9a07d835",
-  "commit_short": "b9efda4",
-  "generated_utc": "2026-12-31T09:08:41Z",
-  "n_artifacts": 137,
+  "commit": "00b1accc95b8ea8ca923a678a70026634fb562ea",
+  "commit_short": "00b1acc",
+  "generated_utc": "2026-12-31T09:13:22Z",
+  "n_artifacts": 139,
   "working_tree_clean": false
 }
