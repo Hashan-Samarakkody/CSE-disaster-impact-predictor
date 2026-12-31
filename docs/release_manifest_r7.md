@@ -26,12 +26,15 @@ python -m scripts.hash_outputs            # add PDF paths to hash the final docu
 `v1.6-revision8` is the R8 release tag, cut at `36c723c` after the green pipeline run.
 `v1.5-revision7` predates every R8 commit.
 
-`r7_output_hashes.json` records `310d715` as the commit it was generated at, because the
-pipeline ran against that tree and its outputs were committed in `36c723c`. Re-hashing the
-tagged tree confirms all 133 recorded artifacts are byte-identical at `36c723c`, so the
-checksum set describes the tag. The single exception is `r7_output_hashes.json` itself: it
-lists its own hash, taken before the file was written, so that one entry can never verify.
-A re-verification script must skip it.
+At the tag, `r7_output_hashes.json` recorded 133 artifacts generated at `310d715`, one of
+them the manifest itself — an entry that could never verify, since its hash was taken
+before the file was written. `hash_outputs.py` now excludes the manifest from its own
+listing, as it already excluded the provenance sidecars, leaving 132 artifacts. Every one
+re-hashes against the tree, which `tests/test_output_hashes_r8.py` asserts on each run.
+
+The exclusion also removes the generating-commit gap. The manifest is now the only file
+that changes between hashing a tree and committing the result, so the recorded hashes stay
+valid across that commit instead of naming the commit before it.
 
 ## Environment
 
@@ -97,9 +100,9 @@ Two distinct sets, covering two different stages. Neither subsumes the other.
 | Set | Covers | Location |
 |---|---|---|
 | Raw inputs | the 27 raw downloaded files as retrieved | `docs/data_sources.md` |
-| Derived outputs | 133 artifacts the manuscript reads, plus any final PDFs | `artifacts/results/r7_output_hashes.json` |
+| Derived outputs | 132 artifacts the manuscript reads, plus any final PDFs | `artifacts/results/r7_output_hashes.json` |
 
-Output hashes break down as 82 tables, 35 figures, 8 results, 8 superseded. Pass PDF
+Output hashes break down as 82 tables, 35 figures, 7 results, 8 superseded. Pass PDF
 paths to `scripts/hash_outputs.py` to add the final documents before submission.
 
 Provenance sidecars are excluded from hashing: they record a retrieval timestamp, so

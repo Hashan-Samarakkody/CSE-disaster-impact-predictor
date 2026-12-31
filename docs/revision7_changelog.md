@@ -526,3 +526,9 @@ that no R8 tag existed is replaced by a verification result. Re-hashing the tagg
 against `r7_output_hashes.json` reproduces all 133 recorded artifacts byte for byte. The
 one entry that cannot verify is the hash file's own, which records a hash taken before the
 file was written; a re-verification script must skip it.
+
+Fixed immediately after the tag: `hash_outputs.py` now excludes the manifest from its own
+listing, leaving 132 artifacts, all of which verify. `tests/test_output_hashes_r8.py`
+re-hashes every recorded artifact and asserts the manifest is not listed in itself. The
+fix also closes the generating-commit gap — with the manifest the only file that changes
+between hashing and committing, the recorded hashes describe the commit that carries them.
