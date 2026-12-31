@@ -17,17 +17,20 @@ python -m scripts.hash_outputs            # add PDF paths to hash the final docu
 |---|---|
 | Branch | `main` |
 | Commit at pipeline run | `310d715` |
-| Release tag | `v1.6-revision8` (annotated, at `36c723c`) |
-| Previous tag | `v1.5-revision7` |
+| Commit the hashes describe | `aeeadf5` |
+| Release tag | `v1.6.1-revision8` (annotated) |
+| Superseded tag | `v1.6-revision8` (at `36c723c`, self-hashing manifest) |
+| Previous release | `v1.5-revision7` |
 | Reproduction command | `bash scripts/reproduce_r7.sh` |
 | Orchestrator | `scripts/run_all.py` (10 stages, fail-closed) |
 | Stage log | `artifacts/logs/run_all_20261231_085001.txt`, `run_all_latest.json` |
 
-`v1.6-revision8` is the R8 release tag, cut at `36c723c` after the green pipeline run.
-`v1.5-revision7` predates every R8 commit.
+`v1.6.1-revision8` is the R8 release tag. It supersedes `v1.6-revision8`, which was cut at
+`36c723c` after the green pipeline run and then found to carry a hash manifest that listed
+itself. Both tags stand; neither was moved. `v1.5-revision7` predates every R8 commit.
 
-At the tag, `r7_output_hashes.json` recorded 133 artifacts generated at `310d715`, one of
-them the manifest itself — an entry that could never verify, since its hash was taken
+At `v1.6-revision8`, `r7_output_hashes.json` recorded 133 artifacts generated at `310d715`,
+one of them the manifest itself — an entry that could never verify, since its hash was taken
 before the file was written. `hash_outputs.py` now excludes the manifest from its own
 listing, as it already excluded the provenance sidecars, leaving 132 artifacts. Every one
 re-hashes against the tree, which `tests/test_output_hashes_r8.py` asserts on each run.

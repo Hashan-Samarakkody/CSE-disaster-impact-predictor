@@ -532,3 +532,15 @@ listing, leaving 132 artifacts, all of which verify. `tests/test_output_hashes_r
 re-hashes every recorded artifact and asserts the manifest is not listed in itself. The
 fix also closes the generating-commit gap — with the manifest the only file that changes
 between hashing and committing, the recorded hashes describe the commit that carries them.
+
+### v1.6.1-revision8
+
+Second R8 tag, cut after the self-hash fix. `v1.6-revision8` is left in place and left
+pointing at `36c723c`: moving a published tag would make the same commit mean two different
+things to anyone who already fetched it. The manifest's identity block names
+`v1.6.1-revision8` as the release and `v1.6-revision8` as superseded, with the reason.
+
+The hash set is unchanged between the two tags in substance — `aeeadf5` recorded 132
+artifacts with a clean tree, and the commits after it touch only documentation, none of
+which `hash_outputs.py` reads. So the checksums carried by `v1.6.1-revision8` verify against
+its own tree.
