@@ -420,6 +420,60 @@ making a POSIX shell script the implementation would put a bash dependency in fr
 every stage. The reviewer's requirement — one command reproduces the release — is met
 either way.
 
+## RC-09 — event sets, frozen guards, placebo rerun
+
+### Identical event sets (reviewer A7)
+
+`scripts/verify_r7_numbers.py` is new and runs as a pipeline stage. It loads no pickle.
+
+| Check | Result |
+|---|---|
+| Every specification per target scores one event set | **pass** — 94 specifications on each of the five Y1 horizons, 9 on Y3 |
+| No benchmark is partially scored | **pass** |
+| No duplicate (target, spec, fold, event) key | **pass** — 0 duplicates |
+| Ledger RMSE reconciles with the grid | **pass** — 470/470, max \|diff\| **0.000e+00** |
+
+The benchmark check tests *partial* coverage, not presence. A benchmark absent for a
+whole target is a declared design choice: Y3 carries no zero benchmark because a
+predicted recovery time of zero sessions is not meaningful (Appendix I). A benchmark
+present for some scored events and absent for others would silently unpair the
+comparison, and that is what the check catches.
+
+### The canonical ledger does not cover Y2
+
+`prediction_ledger.parquet` carries the five Y1 horizons and Y3. It does **not** carry
+`Y2_5D_Forward_AbnormalVolume_LogRatio`. The 18 abnormal-turnover ΔRMSE values that
+RC-09 asks to be recomputed from the ledger exist only in `verdict_table.parquet`, and
+their per-event predictions only in `results_regression.pkl`.
+
+They were therefore **not** recomputed. Doing so would require loading that pickle,
+which the R7 ground rules forbid, and the file was written under scikit-learn 1.5.2
+against the current 1.9.1. This is a real limitation of the "one authoritative
+prediction export" that reviewer A1 asked for: one target's headline deltas are not
+reconcilable against it. `verify_r7_numbers.py` reports the gap by name on every run
+rather than skipping it silently. Closing it means regenerating the Y2 secondary
+inventory from code and extending the ledger — a decision for the supervisor, since it
+changes an artifact the manuscript already quotes.
+
+### Frozen baseline: verified, not refrozen
+
+`artifacts/results/frozen_baseline.json` pins the Y2 target values and the event sample,
+both of which come from `dataset.parquet`. That file was not rebuilt in R8, so the
+frozen values still hold and `tests/test_volume_target_frozen.py` passes unchanged.
+
+`scripts/freeze_baseline.py` was **not** rerun. It unpickles `results_regression.pkl`
+and `splits.pkl`, which the R7 ground rules forbid. Rerunning it would also rewrite the
+baseline from objects created under a different scikit-learn, which is the opposite of
+what a frozen guard is for. The guard is verified by its test rather than regenerated.
+
+### Placebo event study rerun
+
+Rerun after the Corrado fix. The empirical rejection rate at 5% is 0.000 for BMP,
+Corrado and Kolari–Pynnönen, as before. The smallest Corrado p across the matched
+placebo set moves **.099 → .0904**; the thesis quotes .099. Still far above .05, so the
+conclusion is unchanged: the conventional statistics are not mechanically oversized in
+this design.
+
 ## Not done in this checkout
 
 RC-02, RC-05, RC-11 and all of Repository Changes 2 start from branch
