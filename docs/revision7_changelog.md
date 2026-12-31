@@ -376,9 +376,58 @@ fonts are Liberation Serif rather than Times New Roman, the generic IEEE copyrig
 placeholder is present, the mixed-sample Table III issue is flagged on page 3, and both
 forbidden phrases ("when every onset is known", "resolves the disagreement") appear.
 
+## RC-01 — one recovery implementation, one entry point
+
+The 52-event landmark grid is retired. `scripts/run_landmark_recovery.py` and
+`src/targets/landmark_recovery.py` implement the estimand the dissertation states in
+Ch. 4.2–4.3 and reproduce its cohort flow exactly: 74 = 51 cohort + 22 no-drawdown + 1
+overtaken before drawdown entry, and 51 = 36 recovered + 9 next-disaster + 6 capped,
+with 22 held out and a Kaplan–Meier baseline C of 0.4711 against the thesis's 0.471.
+
+Moved, not deleted:
+
+| From | To |
+|---|---|
+| `artifacts/tables/recovery_grid_*`, `recovery_category_metrics*`, `recovery_probability_calibration*` | `artifacts/superseded/2026-12-22_landmark52/` |
+| `scripts/run_recovery_survival_grid.py` | `scripts/superseded/`, now exits with a pointer |
+| `scripts/build_survival_discrimination.py` | `scripts/superseded/` — RC-08: it feeds no reported number |
+
+Nine live consumers were migrated to the `landmark_recovery_*` artifacts.
+`scripts/run_all.py` stage 5 still invoked the retired script and would have failed.
+`tests/test_single_recovery_impl.py` now fails if live code reads a retired artifact,
+if the retired script is runnable, or if the superseded outputs are deleted.
+
+A real defect surfaced while greening this: `landmark_recovery_aj_cif.parquet` stored
+`aalen_johansen_recovery()` verbatim under the column `cumulative_incidence`, but that
+function returns **1 − CIF**. The artifact held a decreasing series labelled as an
+incidence, and RP-02 plots Fig. 4 from it, so the published curve would have been
+inverted. The artifact now carries the incidence under that name and the survival-scale
+series beside it as `net_survival_scale`.
+
+Documentation: `docs/revision7_response_draft.md` deleted (superseded by the
+point-by-point response). `docs/revision7_availability_ledger.csv` deleted — it was
+hand-written and covered 7 of 68 predictors; `scripts/build_feature_availability.py`
+now exports the full ledger to `artifacts/tables/availability_ledger_predictors.csv`
+(68 predictors, 34 real-time) so it is generated rather than maintained by hand.
+`docs/revision7_table_to_code_map.csv` repointed to the landmark artifacts.
+
+**Deviation from the specification, deliberate.** RC-01 reduces `run_all.py` to a
+wrapper around `scripts/reproduce_r7.sh`. The dependency runs the other way here:
+`reproduce_r7.sh` is the documented one-command entry point and calls `run_all.py`,
+which keeps the staged ordering, fail-closed aborts, `--force`/`--skip` and the JSON run
+log the release manifest reads. The repo is developed and executed on Windows, where
+making a POSIX shell script the implementation would put a bash dependency in front of
+every stage. The reviewer's requirement — one command reproduces the release — is met
+either way.
+
 ## Not done in this checkout
 
-RC-01, RC-02, RC-05, RC-11 and all of Repository Changes 2 start from branch
-`revision7-completion` (54491b2), which is not present in this clone. The files they
-edit — `run_landmark_recovery.py`, `reproduce_r7.sh`, `verify_r7_numbers.py`,
-`make_r7_figures.py` and the whole `manuscript/` tree — do not exist here.
+RC-02, RC-05, RC-11 and all of Repository Changes 2 start from branch
+`revision7-completion` (54491b2), which is not present in this clone.
+`run_landmark_recovery.py` and `reproduce_r7.sh` have since been rebuilt here;
+`verify_r7_numbers.py`, `make_r7_figures.py` and the whole `manuscript/` tree have not.
+
+The `manuscript/` tree is the hard blocker. It is not reconstructed from the V3 PDF on
+purpose: re-typing 119 pages of the dissertation would introduce transcription drift
+into the very text the reviewer wants held to a single canonical source. It has to come
+from the original editable sources.

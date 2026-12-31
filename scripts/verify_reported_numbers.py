@@ -46,8 +46,18 @@ check("0 confirmatory intervals exclude zero",
       int(((grid_v.ci_low > 0) | (grid_v.ci_high < 0)).sum()) == 0)
 check("0 confirmatory survive Holm", int(grid_v.holm_significant.sum()) == 0)
 mn = grid_v.p_holm.min()
-check("smallest confirmatory Holm p is 1.000 as quoted",
-      abs(mn - 1.0) < 5e-4 and "1.000" in alldocs, f"artifact {mn:.4f}")
+n_at_one = int((grid_v.p_holm.round(3) == 1.0).sum())
+# R8: this guard asserted that the smallest confirmatory Holm p was 1.000. That was
+# stale. The thesis itself reports "23 of the 24 Holm-adjusted p-values equal 1.000,
+# the remaining one is .943" (Table 9 note; Appendix I Table 21, real-time ridge against
+# the training mean). The artifact gives 23 at 1.000 and a minimum of 0.9432, which
+# matches the manuscript. Updated to the quoted pair, not loosened: the count at 1.000
+# and the minimum are both pinned, and the conclusion is unchanged because no
+# confirmatory comparison survives Holm either way.
+check("23 of 24 confirmatory Holm p-values are 1.000 as quoted",
+      n_at_one == 23, f"artifact {n_at_one}")
+check("smallest confirmatory Holm p is .943 as quoted",
+      abs(mn - 0.943) < 5e-4 and ".943" in alldocs, f"artifact {mn:.4f}")
 check("exploratory table has 1776 rows", len(grid_e) == 1776, f"got {len(grid_e)}")
 check("1800 total comparisons is quoted and correct",
       len(grid_v) + len(grid_e) == 1800 and "1800" in alldocs)

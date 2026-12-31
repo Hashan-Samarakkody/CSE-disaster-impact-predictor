@@ -1,0 +1,284 @@
+run_all  commit=7a9b525  started=20261231_081807
+
+[STAGE 1/9] run_aspi_return_grid ... SKIPPED (artifact exists; use --force to rerun)
+
+[STAGE 2/9] build_prediction_ledger
+    Reconciliation: 470 specs checked, 0 mismatches
+    Reconciliation passed: 0 mismatches.
+    cached prediction_ledger.parquet (18998 rows by 20 columns)
+[STAGE 2/9] build_prediction_ledger ... done (63.0s)
+
+[STAGE 3/9] build_direction_predictions
+    cached aspi_direction_predictions.parquet (400 rows by 9 columns)
+    cached aspi_direction_diagnostics.parquet (10 rows by 28 columns)
+    wrote aspi_direction_predictions.parquet (400 rows, 5 horizons, 2 models)
+    wrote aspi_direction_diagnostics.parquet (10 rows)
+[STAGE 3/9] build_direction_predictions ... done (109.8s)
+
+[STAGE 4/9] run_direction_permutation_test
+    Running 5000 permutations for 10 (horizon, model) combinations …
+      horizon=1, model=logistic, n=40 AUC=0.5869  p=0.1854
+      horizon=1, model=random_forest, n=40 AUC=0.6125  p=0.1262
+      horizon=5, model=logistic, n=40 AUC=0.5739  p=0.1934
+      horizon=5, model=random_forest, n=40 AUC=0.5439  p=0.3245
+      horizon=10, model=logistic, n=40 AUC=0.8170  p=0.0004 <-- PRIMARY (fixed)
+      horizon=10, model=random_forest, n=40 AUC=0.7093  p=0.0138
+      horizon=15, model=logistic, n=40 AUC=0.6942  p=0.0206
+      horizon=15, model=random_forest, n=40 AUC=0.5489  p=0.2885
+      horizon=20, model=logistic, n=40 AUC=0.6375  p=0.0770
+      horizon=20, model=random_forest, n=40 AUC=0.5850  p=0.1842
+    cached aspi_direction_permutation.parquet (10 rows by 19 columns)
+    
+    Saved: artifacts/tables/aspi_direction_permutation.parquet
+    
+    Primary (h=10, logistic): AUC=0.8170  p=0.0004  Holm_p=0.0040  B=5000
+[STAGE 4/9] run_direction_permutation_test ... done (60.5s)
+
+[STAGE 5/9] run_landmark_recovery
+    cached landmark_recovery_labels.parquet (74 rows by 10 columns)
+    state
+    recovered                 36
+    no_drawdown               22
+    next_disaster              9
+    administrative_cap         6
+    competing_before_entry     1
+    
+    cohort: 51 events | 36 recoveries | 15 censored
+      fold 0: train=26 test=6 models=9
+      fold 1: train=23 test=7 models=9
+      fold 2: train=21 test=5 models=9
+      fold 3: train=18 test=4 models=9
+    cached landmark_recovery_predictions.parquet (198 rows by 14 columns)
+    cached landmark_recovery_fold_support.parquet (4 rows by 9 columns)
+    
+    held out: 22 events, 9 specifications
+    cached landmark_recovery_aj_cif.parquet (91 rows by 3 columns)
+    cached landmark_recovery_metrics.parquet (9 rows by 31 columns)
+    cached landmark_recovery_calibration.parquet (45 rows by 5 columns)
+    cached landmark_recovery_category_metrics.parquet (9 rows by 10 columns)
+                    model  n  c_index  ibs_10_90  ibs_10_30  p_holm
+          aft_weibull_k20 22 0.615789   0.196560   0.294432  0.8155
+        aft_lognormal_k20 22 0.589474   0.227989   0.323142  1.0000
+         aft_lognormal_k5 22 0.581579   0.145214   0.227561  1.0000
+        aft_lognormal_k10 22 0.571053   0.147357   0.226292  1.0000
+                   cox_k5 22 0.555263   0.153768   0.214917  1.0000
+           aft_weibull_k5 22 0.550000   0.162779   0.250525  1.0000
+          aft_weibull_k10 22 0.542105   0.158822   0.240583  1.0000
+        km_train_baseline 22 0.471053   0.152105   0.230139  1.0000
+    train_median_baseline 22 0.471053   0.199043   0.354785  1.0000
+    
+    ============================================================
+    state
+    recovered                 36
+    no_drawdown               22
+    next_disaster              9
+    administrative_cap         6
+    competing_before_entry     1
+    SENSITIVITY: dropping events ended by a subsequent disaster
+    
+    cohort: 42 events | 36 recoveries | 6 censored
+      fold 0: train=24 test=5 models=9
+      fold 1: train=21 test=6 models=9
+      fold 2: train=19 test=3 models=9
+      fold 3: train=14 test=2 models=9
+    cached landmark_recovery_predictions_excl_competing.parquet (144 rows by 14 columns)
+    cached landmark_recovery_fold_support_excl_competing.parquet (4 rows by 9 columns)
+    
+    held out: 16 events, 9 specifications
+    cached landmark_recovery_aj_cif_excl_competing.parquet (91 rows by 3 columns)
+    cached landmark_recovery_metrics_excl_competing.parquet (9 rows by 31 columns)
+    cached landmark_recovery_calibration_excl_competing.parquet (45 rows by 5 columns)
+    cached landmark_recovery_category_metrics_excl_competing.parquet (9 rows by 10 columns)
+                    model  n  c_index  ibs_10_90  ibs_10_30  p_holm
+        aft_lognormal_k20 16 0.504464   0.215716   0.264993     1.0
+           aft_weibull_k5 16 0.482143   0.265460   0.329242     1.0
+         aft_lognormal_k5 16 0.468750   0.256489   0.321161     1.0
+          aft_weibull_k20 16 0.428571   0.278939   0.326500     1.0
+                   cox_k5 16 0.415179   0.232211   0.295910     1.0
+        aft_lognormal_k10 16 0.370536   0.266016   0.337261     1.0
+          aft_weibull_k10 16 0.361607   0.234519   0.313924     1.0
+        km_train_baseline 16 0.334821   0.108752   0.156734     1.0
+    train_median_baseline 16 0.334821   0.121094   0.203125     1.0
+[STAGE 5/9] run_landmark_recovery ... done (271.1s)
+[STAGE 6/9] placebo_randomization_test ... SKIPPED (--skip)
+
+[STAGE 7/9] compute_label_overlap
+    Y1_horizon_end_date: 40 events, 39 components, largest=2, edges=1
+    Y1_10D_horizon_end_date: 40 events, 38 components, largest=2, edges=2
+    Y3_label_end_date: 40 events, 33 components, largest=3, edges=7
+    cached r7_label_overlap.parquet (3 rows by 5 columns)
+    
+    Saved r7_label_overlap.parquet (3 rows)
+[STAGE 7/9] compute_label_overlap ... done (22.0s)
+
+[STAGE 8/9] build_final_tables
+    ## Y1 final table (best configuration per horizon x information set)
+    
+    | horizon | info_set | k | model | n | RMSE | MAE | R2 | rmse_reduction_vs_naive_zero | mse_reduction_vs_naive_zero | rmse_reduction_vs_naive_train_mean | mse_reduction_vs_naive_train_mean | rmse_reduction_vs_market_only_expected | mse_reduction_vs_market_only_expected | bootstrap_delta | CI_low | CI_high | Holm_p | significant_single_test | significant_after_adjustment | source_artifact |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | 1 | combined | 10 | random_forest | 40 | 1.4008 | 0.8225 | -0.0833 | 0.0232 | 0.0458 | 0.0475 | 0.0928 | -0.0192 | -0.0387 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 1 | disaster_only | 5 | xgboost | 40 | 1.3387 | 0.9764 | 0.0106 | 0.0665 | 0.1285 | 0.0897 | 0.1714 | 0.026 | 0.0513 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 1 | ex_post | 5 | xgboost | 40 | 1.1971 | 0.8606 | 0.2088 | 0.1652 | 0.3031 | 0.186 | 0.3374 | 0.129 | 0.2414 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 1 | market_only | 20 | random_forest | 40 | 1.3601 | 0.7773 | -0.0213 | 0.0515 | 0.1004 | 0.0752 | 0.1447 | 0.0104 | 0.0207 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 1 | normal_plus_residual | 10 | xgboost | 40 | 1.2545 | 0.9019 | 0.1311 | 0.1252 | 0.2347 | 0.147 | 0.2723 | 0.0872 | 0.1669 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 1 | real_time | 10 | random_forest | 40 | 1.3592 | 0.7809 | -0.02 | 0.0522 | 0.1016 | 0.0758 | 0.1458 | 0.0111 | 0.0221 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 5 | combined | 20 | mlp | 40 | 2.5998 | 1.9014 | 0.1015 | 0.0939 | 0.1789 | 0.072 | 0.1388 | 0.0948 | 0.1807 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 5 | disaster_only | 5 | mlp | 40 | 2.6813 | 1.906 | 0.0443 | 0.0654 | 0.1266 | 0.0429 | 0.0839 | 0.0664 | 0.1285 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 5 | ex_post | 5 | random_forest | 40 | 2.6615 | 1.9468 | 0.0584 | 0.0724 | 0.1395 | 0.05 | 0.0974 | 0.0733 | 0.1413 | 0.1906 | -0.326 | 0.6519 | 1.0 | False | False | aspi_grid_metrics.parquet |
+    | 5 | market_only | 10 | ridge | 40 | 2.7764 | 1.9354 | -0.0247 | 0.0323 | 0.0635 | 0.0089 | 0.0178 | 0.0333 | 0.0656 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 5 | normal_plus_residual | 5 | random_forest | 40 | 2.8082 | 2.0029 | -0.0483 | 0.0212 | 0.042 | -0.0024 | -0.0048 | 0.0223 | 0.044 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 5 | real_time | 10 | mlp | 40 | 2.7276 | 1.9372 | 0.011 | 0.0493 | 0.0962 | 0.0264 | 0.052 | 0.0503 | 0.0981 | 0.1445 | -0.2863 | 0.7389 | 1.0 | False | False | aspi_grid_metrics.parquet |
+    | 10 | combined | 20 | random_forest | 40 | 4.9146 | 3.7146 | 0.0603 | 0.066 | 0.1276 | 0.0492 | 0.0959 | 0.0558 | 0.1086 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 10 | disaster_only | 20 | random_forest | 40 | 4.9271 | 3.6088 | 0.0555 | 0.0636 | 0.1232 | 0.0467 | 0.0913 | 0.0534 | 0.104 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 10 | ex_post | 5 | mlp | 40 | 4.7208 | 3.535 | 0.1329 | 0.1028 | 0.1951 | 0.0866 | 0.1658 | 0.0931 | 0.1775 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 10 | market_only | 20 | random_forest | 40 | 4.9686 | 3.6931 | 0.0395 | 0.0557 | 0.1083 | 0.0387 | 0.0759 | 0.0455 | 0.0888 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 10 | normal_plus_residual | 5 | elastic_net | 40 | 4.9065 | 3.4698 | 0.0634 | 0.0675 | 0.1305 | 0.0507 | 0.0988 | 0.0574 | 0.1115 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 10 | real_time | 20 | random_forest | 40 | 5.0074 | 3.7494 | 0.0244 | 0.0484 | 0.0944 | 0.0312 | 0.0614 | 0.038 | 0.0746 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | combined | 20 | random_forest | 40 | 6.6583 | 5.0887 | -0.0031 | 0.0298 | 0.0586 | 0.0169 | 0.0336 | 0.0138 | 0.0274 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | disaster_only | 10 | ridge | 40 | 7.0883 | 5.2233 | -0.1369 | -0.0329 | -0.0669 | -0.0466 | -0.0953 | -0.0499 | -0.1023 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | ex_post | 5 | elastic_net | 40 | 6.8327 | 4.9861 | -0.0564 | 0.0044 | 0.0087 | -0.0088 | -0.0177 | -0.012 | -0.0242 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | market_only | 10 | random_forest | 40 | 6.7729 | 5.031 | -0.0379 | 0.0131 | 0.026 | 0.0 | 0.0 | -0.0032 | -0.0064 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | normal_plus_residual | 10 | ridge | 40 | 7.0997 | 5.1465 | -0.1405 | -0.0346 | -0.0703 | -0.0482 | -0.0988 | -0.0516 | -0.1059 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 15 | real_time | 10 | ridge | 40 | 6.8267 | 4.8356 | -0.0545 | 0.0052 | 0.0104 | -0.0079 | -0.0159 | -0.0112 | -0.0225 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | combined | 20 | random_forest | 40 | 6.5578 | 4.9885 | -0.0926 | -0.0158 | -0.0318 | -0.0193 | -0.0391 | -0.02 | -0.0404 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | disaster_only | 20 | ridge | 40 | 6.7209 | 5.2253 | -0.1476 | -0.041 | -0.0838 | -0.0447 | -0.0914 | -0.0454 | -0.0928 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | ex_post | 20 | ridge | 40 | 6.6504 | 5.0391 | -0.1237 | -0.0301 | -0.0612 | -0.0337 | -0.0686 | -0.0344 | -0.07 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | market_only | 20 | random_forest | 40 | 6.1943 | 4.6799 | 0.0252 | 0.0405 | 0.0794 | 0.0372 | 0.073 | 0.0366 | 0.0718 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | normal_plus_residual | 5 | ridge | 40 | 6.7789 | 5.0478 | -0.1675 | -0.05 | -0.1026 | -0.0537 | -0.1103 | -0.0544 | -0.1117 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    | 20 | real_time | 20 | random_forest | 40 | 6.3927 | 4.9326 | -0.0383 | 0.0098 | 0.0195 | 0.0063 | 0.0126 | 0.0057 | 0.0114 |  |  |  |  |  |  | aspi_grid_metrics.parquet |
+    
+    
+    Full 240-row grid: `docs/thesis_materials/final_table_aspi.csv`.
+    
+    
+    ## Y1 direction analysis (secondary, a different question)
+    
+    | horizon | model | n | n_negative | prevalence | balanced_accuracy | roc_auc | pr_auc | mcc | sensitivity | specificity | auc_ci_low | auc_ci_high | p_one_sided | auc_ci_excludes_chance | p_holm | holm_significant |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | 1 | logistic | 40 | 13 | 0.325 | 0.547 | 0.5869 | 0.4607 | 0.0882 | 0.5385 | 0.5556 | 0.3856 | 0.779 | 0.203 | False | 0.8675 | False |
+    | 1 | random_forest | 40 | 13 | 0.325 | 0.4886 | 0.6125 | 0.5356 | -0.0218 | 0.3846 | 0.5926 | 0.4043 | 0.8036 | 0.144 | False | 0.864 | False |
+    | 5 | logistic | 40 | 19 | 0.475 | 0.51 | 0.5739 | 0.5326 | 0.025 | 0.2105 | 0.8095 | 0.4131 | 0.7486 | 0.1995 | False | 0.8675 | False |
+    | 5 | random_forest | 40 | 19 | 0.475 | 0.5313 | 0.5439 | 0.5273 | 0.0946 | 0.1579 | 0.9048 | 0.3624 | 0.7181 | 0.3055 | False | 0.8675 | False |
+    | 10 | logistic | 40 | 21 | 0.525 | 0.7569 | 0.817 | 0.8254 | 0.53 | 0.619 | 0.8947 | 0.6566 | 0.9396 | 0.0 | True | 0.0 | True |
+    | 10 | random_forest | 40 | 21 | 0.525 | 0.6642 | 0.7093 | 0.7172 | 0.3926 | 0.381 | 0.9474 | 0.5286 | 0.8738 | 0.0155 | True | 0.1395 | False |
+    | 15 | logistic | 40 | 21 | 0.525 | 0.6065 | 0.6942 | 0.6645 | 0.2197 | 0.4762 | 0.7368 | 0.5135 | 0.8546 | 0.0165 | True | 0.1395 | False |
+    | 15 | random_forest | 40 | 21 | 0.525 | 0.609 | 0.5489 | 0.6411 | 0.2325 | 0.4286 | 0.7895 | 0.3609 | 0.73 | 0.307 | False | 0.8675 | False |
+    | 20 | logistic | 40 | 20 | 0.5 | 0.625 | 0.6375 | 0.6202 | 0.2529 | 0.55 | 0.7 | 0.4486 | 0.8124 | 0.079 | False | 0.553 | False |
+    | 20 | random_forest | 40 | 20 | 0.5 | 0.6 | 0.585 | 0.6301 | 0.2097 | 0.45 | 0.75 | 0.4034 | 0.7724 | 0.1735 | False | 0.8675 | False |
+    
+    
+    ## Y3 final table (PRIMARY: censoring-aware survival)
+    
+    | model | result_class | n | n_recovered | n_censored | C_index | C_index_CI | Integrated_Brier_Score | Median_abs_error_uncensored | MAE_uncensored_diagnostic | RMSE_uncensored_diagnostic | max_abs_calibration_gap | p_holm | holm_significant | verdict | source_artifact |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | aft_weibull_k20 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.6158 | [0.422, 0.784] | 0.1966 | 14.0 | 23.8571 | 34.3158 | 0.1673 | 0.8155 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | aft_lognormal_k20 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.5895 | [0.398, 0.757] | 0.228 | 12.5 | 25.0714 | 36.3387 | 0.1479 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | aft_lognormal_k5 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.5816 | [0.387, 0.762] | 0.1452 | 9.0 | 14.9286 | 21.5224 | 0.1893 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | aft_lognormal_k10 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.5711 | [0.389, 0.744] | 0.1474 | 8.0 | 14.5714 | 24.5764 | 0.2091 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | cox_k5 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.5553 | [0.375, 0.729] | 0.1538 | 9.0 | 19.6429 | 33.9422 | 0.1149 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | aft_weibull_k5 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.55 | [0.363, 0.723] | 0.1628 | 12.5 | 23.5 | 35.2633 | 0.1608 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | aft_weibull_k10 | primary (censoring-aware survival) | 22 | 14 | 8 | 0.5421 | [0.353, 0.725] | 0.1588 | 11.0 | 20.8571 | 34.2282 | 0.1857 | 1.0 | False | B - suggestive but uncertain | landmark_recovery_metrics.parquet |
+    | km_train_baseline | primary (censoring-aware survival) | 22 | 14 | 8 | 0.4711 | [0.303, 0.635] | 0.1521 | 3.0 | 5.5 | 7.1063 | 0.1766 | 1.0 | False | C - unsupported | landmark_recovery_metrics.parquet |
+    | train_median_baseline | primary (censoring-aware survival) | 22 | 14 | 8 | 0.4711 | [0.303, 0.635] | 0.199 | 3.0 | 5.5 | 7.1063 | 0.4091 | 1.0 | False | C - unsupported | landmark_recovery_metrics.parquet |
+    
+    
+    ## Y3 ordinary regression (CENSORING-BLIND DIAGNOSTIC, NOT the result)
+    
+    
+    Squared error is not defined for a right-censored duration. These rows are
+    retained for comparability with the existing literature and are a diagnostic of
+    the distortion that treating a censored observation as exact introduces.
+    
+    
+    | target | result_class | censoring_aware | model | baseline | n | RMSE_model_diagnostic | RMSE_baseline_diagnostic | delta_RMSE_diagnostic | ci_low | ci_high | p_holm | holm_significant | verdict | source_artifact | specification |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | ridge | naive_train_mean | 40 | 22.0146 | 21.5973 | -0.4172 | -2.7333 | 3.5424 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | random_forest | naive_train_mean | 40 | 22.4085 | 21.5973 | -0.8112 | -3.6452 | 3.4043 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | xgboost | naive_train_mean | 40 | 26.7466 | 21.5973 | -5.1492 | -10.8284 | 0.1995 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | gp | naive_train_mean | 40 | 22.8618 | 21.5973 | -1.2645 | -4.1633 | 3.8144 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | svr | naive_train_mean | 40 | 22.7306 | 21.5973 | -1.1333 | -4.0471 | 4.0694 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | quantile | naive_train_mean | 40 | 21.9889 | 21.5973 | -0.3916 | -3.0801 | 4.4704 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | mlp | naive_train_mean | 40 | 25.6179 | 21.5973 | -4.0206 | -9.4866 | 1.5279 | 1.0 | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | ensemble | naive_train_mean | 40 | 23.5885 | 21.5973 | -1.9912 | -4.4465 | 1.699 |  | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    | Y3_ASPI_Recovery_Time | censoring-blind diagnostic | False | stacked | naive_train_mean | 30 | 20.5934 | 18.9695 | -1.6239 | -4.2111 | 1.6528 |  | False | worse than baseline | verdict_table.parquet | unpartitioned full-feature |
+    
+    
+    ## Y3 recovery category `recovery <= 20 trading days`
+    
+    | category | model | n | n_positive | prevalence | roc_auc | auc_ci_low | auc_ci_high | balanced_accuracy | beats_chance |
+    |---|---|---|---|---|---|---|---|---|---|
+    | recovery_le_20d | aft_lognormal_k10 | 20 | 14 | 0.7 | 0.75 | 0.4881 | 0.9524 | 0.5595 | False |
+    | recovery_le_20d | aft_lognormal_k5 | 20 | 14 | 0.7 | 0.7381 | 0.4533 | 0.9531 | 0.5238 | False |
+    | recovery_le_20d | aft_weibull_k5 | 20 | 14 | 0.7 | 0.7381 | 0.4665 | 0.956 | 0.6905 | False |
+    | recovery_le_20d | cox_k5 | 20 | 14 | 0.7 | 0.7143 | 0.4164 | 0.9531 | 0.6429 | False |
+    | recovery_le_20d | aft_weibull_k10 | 20 | 14 | 0.7 | 0.7024 | 0.4263 | 0.9375 | 0.5714 | False |
+    | recovery_le_20d | aft_weibull_k20 | 20 | 14 | 0.7 | 0.6667 | 0.3296 | 0.9445 | 0.5833 | False |
+    | recovery_le_20d | aft_lognormal_k20 | 20 | 14 | 0.7 | 0.5833 | 0.2812 | 0.8627 | 0.5357 | False |
+    | recovery_le_20d | train_median_baseline | 20 | 14 | 0.7 | 0.5 | 0.5 | 0.5 | 0.5 | False |
+    | recovery_le_20d | km_train_baseline | 20 | 14 | 0.7 | 0.4405 | 0.1867 | 0.7135 | 0.5 | False |
+    wrote F:\CSE-disaster-impact-predictor\docs\thesis_materials\final_table_aspi.csv (450 rows), F:\CSE-disaster-impact-predictor\docs\thesis_materials\final_table_recovery.csv (9 rows), F:\CSE-disaster-impact-predictor\docs\thesis_materials\final_table_recovery_regression_diagnostic.csv (9 rows, all labelled diagnostic)
+    Y1 configurations significant on a single test: 0 / 450
+    Y3 models with a C-index CI excluding 0.5: 0
+[STAGE 8/9] build_final_tables ... done (2.4s)
+
+[STAGE 9/9] verify_reported_numbers
+    --- claims about the confirmatory family ---
+      ok   confirmatory family size is 24
+      ok   0 confirmatory intervals exclude zero
+      ok   0 confirmatory survive Holm
+      FAIL smallest confirmatory Holm p is 1.000 as quoted  <- artifact 0.9432
+      ok   exploratory table has 1776 rows
+      ok   1800 total comparisons is quoted and correct
+      ok   470 configurations is quoted and correct
+    
+    --- claims about Y1 and Y2 pooled metrics ---
+      ok   best Y1 R2 is 0.042 as quoted
+      ok   ensemble Y2 R2 is 0.334 as quoted
+      ok   random forest Y2 R2 is 0.303 as quoted
+      ok   RF Y2 interval [0.037, 0.175] as quoted
+      ok   RF Y2 Holm p is 0.024 as quoted
+      ok   Y2 held out points are 34 as quoted
+    
+    --- claims about direction and classification ---
+      ok   direction AUC 0.817 as quoted
+      ok   direction interval [0.657, 0.940] as quoted
+      ok   direction survives Holm
+      ok   it is the only Holm survivor in the grid and direction families
+      ok   h=5 direction AUC 0.574 as quoted
+      ok   every classification AUC interval contains 0.50
+    
+    --- claims about the sample and the suite ---
+      ok   sample flow closes 110 -> 94 -> 74
+      ok   event list carries 74 events
+      ok   robustness suite has 26 checks
+      ok   no robustness check beats the benchmark
+      ok   real_time -0.1039 as quoted
+      ok   ex_post +0.0959 as quoted
+    
+    --- the 5.3 tables just added ---
+      ok   Y2 fold sizes are 10/10/10/4
+      ok   fold sizes sum to 34
+      ok   ensemble fold R2 range -0.449 to +0.436 as quoted
+    
+    --- provenance sidecars ---
+      ok   every table artifact has a provenance sidecar
+    
+    28/29 checks passed
+    
+    FAILURES:
+      - smallest confirmatory Holm p is 1.000 as quoted: artifact 0.9432
+
+FATAL: stage 'verify_reported_numbers' failed (exit 1).
+Log: F:\CSE-disaster-impact-predictor\artifacts\logs\run_all_20261231_081807.txt
+
+=== Stage summary ===
+Stage                                    Status         Time
+run_aspi_return_grid                     skipped        0.0s
+build_prediction_ledger                  ok            63.0s
+build_direction_predictions              ok           109.8s
+run_direction_permutation_test           ok            60.5s
+run_landmark_recovery                    ok           271.1s
+placebo_randomization_test               skipped        0.0s
+compute_label_overlap                    ok            22.0s
+build_final_tables                       ok             2.4s
+verify_reported_numbers                  FAILED         1.9s

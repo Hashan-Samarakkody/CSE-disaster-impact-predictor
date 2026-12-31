@@ -145,6 +145,14 @@ def main():
                     "reclassifications applied for date_is_exact, days_to_election, "
                     "election_within_5d, and 1000-affected threshold features.")
 
+    # Reader-facing mirror of the same ledger (RC-01). It replaces the hand-written
+    # docs/revision7_availability_ledger.csv, which covered 7 of the 68 features and
+    # could drift from the pipeline.
+    csv_path = artifact_file("availability_ledger_predictors.csv")
+    df.sort_values(["info_set", "block", "feature"]).to_csv(csv_path, index=False)
+    print(f"wrote {csv_path.name} ({len(df)} predictors, "
+          f"{int((df['info_set'] == 'real_time').sum())} real-time)")
+
 
 if __name__ == "__main__":
     main()

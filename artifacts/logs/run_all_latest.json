@@ -1,0 +1,59 @@
+{
+  "timestamp": "20261231_081807",
+  "git_commit": "7a9b525",
+  "overall_status": "FAILED",
+  "stages": [
+    {
+      "name": "run_aspi_return_grid",
+      "status": "skipped",
+      "seconds": 0.0
+    },
+    {
+      "name": "build_prediction_ledger",
+      "status": "ok",
+      "seconds": 63.0,
+      "returncode": 0
+    },
+    {
+      "name": "build_direction_predictions",
+      "status": "ok",
+      "seconds": 109.8,
+      "returncode": 0
+    },
+    {
+      "name": "run_direction_permutation_test",
+      "status": "ok",
+      "seconds": 60.5,
+      "returncode": 0
+    },
+    {
+      "name": "run_landmark_recovery",
+      "status": "ok",
+      "seconds": 271.1,
+      "returncode": 0
+    },
+    {
+      "name": "placebo_randomization_test",
+      "status": "skipped",
+      "seconds": 0.0
+    },
+    {
+      "name": "compute_label_overlap",
+      "status": "ok",
+      "seconds": 22.0,
+      "returncode": 0
+    },
+    {
+      "name": "build_final_tables",
+      "status": "ok",
+      "seconds": 2.4,
+      "returncode": 0
+    },
+    {
+      "name": "verify_reported_numbers",
+      "status": "FAILED",
+      "seconds": 1.9,
+      "returncode": 1
+    }
+  ]
+}
