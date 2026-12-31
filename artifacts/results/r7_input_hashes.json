@@ -1,7 +1,7 @@
 {
-  "commit": "48ed51eb876d617cd046e991968bff4039a9df55",
-  "commit_short": "48ed51e",
-  "generated_utc": "2026-12-31T09:58:34Z",
+  "commit": "211551f80998d0cb412445cf245bd63caa0e9665",
+  "commit_short": "211551f",
+  "generated_utc": "2026-12-31T09:58:51Z",
   "inputs": {
     "artifacts/models/final_classifiers.pkl": {
       "bytes": 771751,
@@ -111,5 +111,5 @@
   "n_inputs": 17,
   "n_model_pickles": 10,
   "specification_note": "The change specification refers to 11 hashes. This repository yields 7 data inputs and 10 model pickles; neither is 11, and the specification's set cannot be reconstructed from the code.",
-  "working_tree_clean": false
+  "working_tree_clean": true
 }
