@@ -84,22 +84,62 @@ def test_no_recovery_at_all_leaves_the_curve_flat():
     np.testing.assert_allclose(aalen_johansen_recovery(durations, codes, GRID), 1.0)
 
 
-def test_the_recovery_grid_carries_a_competing_risks_arm():
-    path = artifact_file("landmark_recovery_metrics.parquet")
-    if not path.exists():
-        pytest.skip("run scripts/run_recovery_survival_grid.py first")
-    metrics = pd.read_parquet(path).set_index("model")
-    assert "aalen_johansen_competing_risks" in metrics.index
-    assert "km_train_baseline" in metrics.index
+def test_the_competing_risks_arm_is_reported_separately_from_the_ipcw_scores():
+    """RC-07 / reviewer A5.
 
-    calibration = pd.read_parquet(artifact_file("landmark_recovery_calibration.parquet"))
-    both = calibration[calibration["model"].isin(
-        ["aalen_johansen_competing_risks", "km_train_baseline"])]
-    wide = both.pivot(index="t", columns="model", values="predicted_P_T_le_t")
-    # On this sample the competing-risks arm must not exceed the independent-censoring
-    # arm at the long horizons, where the overtaken events would otherwise be credited.
-    assert (wide["aalen_johansen_competing_risks"].iloc[-1]
-            <= wide["km_train_baseline"].iloc[-1] + 1e-9)
+    The Aalen-Johansen cumulative incidence estimates the probability of recovery
+    BEFORE another disaster. The IPCW Brier score in landmark_recovery_metrics scores a
+    cause-specific net-survival quantity. Scoring one against the other compares
+    incompatible estimands, so AJ lives in its own artifact and must not appear in the
+    metrics table.
+    """
+    metrics_path = artifact_file("landmark_recovery_metrics.parquet")
+    cif_path = artifact_file("landmark_recovery_aj_cif.parquet")
+    if not metrics_path.exists() or not cif_path.exists():
+        pytest.skip("run scripts/run_landmark_recovery.py first")
+
+    metrics = pd.read_parquet(metrics_path).set_index("model")
+    assert "km_train_baseline" in metrics.index
+    assert "aalen_johansen_competing_risks" not in metrics.index, (
+        "AJ must not be scored by the cause-specific IPCW Brier score")
+
+    cif = pd.read_parquet(cif_path)
+    assert {"t", "cumulative_incidence"} <= set(cif.columns)
+    ci = cif["cumulative_incidence"].to_numpy(float)
+    assert np.all(np.diff(ci) >= -1e-9), "a cumulative incidence cannot decrease"
+    assert ci.min() >= -1e-9 and ci.max() <= 1 + 1e-9
+
+
+def test_competing_risk_incidence_does_not_exceed_net_recovery():
+    """AJ withholds recoveries that censoring the competing event would credit.
+
+    Both quantities must be computed on the SAME sample. The AJ artifact covers the
+    whole 51-event cohort, so the Kaplan-Meier comparison is refitted on that cohort
+    here; the calibration artifact's observed curve is the held-out 22 and is a
+    different sample.
+    """
+    from lifelines import KaplanMeierFitter
+
+    from src.models.survival_recovery import DURATION_EPS
+
+    cif_path = artifact_file("landmark_recovery_aj_cif.parquet")
+    labels_path = artifact_file("landmark_recovery_labels.parquet")
+    if not cif_path.exists() or not labels_path.exists():
+        pytest.skip("run scripts/run_landmark_recovery.py first")
+
+    labels = pd.read_parquet(labels_path)
+    cohort = labels[labels["in_cohort"]]
+    km = KaplanMeierFitter().fit(cohort["duration"].to_numpy(float) + DURATION_EPS,
+                                 event_observed=cohort["event_observed"].to_numpy(bool))
+
+    cif = pd.read_parquet(cif_path).sort_values("t")
+    horizon = float(cif["t"].iloc[-1])
+    net_recovery = 1.0 - float(km.predict(horizon + DURATION_EPS))
+    incidence = float(cif["cumulative_incidence"].iloc[-1])
+
+    assert incidence <= net_recovery + 1e-9, (
+        f"AJ incidence {incidence:.4f} exceeds net recovery {net_recovery:.4f}; "
+        "censoring the competing event cannot credit fewer recoveries than AJ")
 
 
 def test_the_exclusion_sensitivity_run_is_written_separately():

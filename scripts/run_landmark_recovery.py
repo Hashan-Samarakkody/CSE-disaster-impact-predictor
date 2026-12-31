@@ -263,8 +263,13 @@ def main(exclude_competing: bool = False) -> None:
 
     # Aalen-Johansen: descriptive competing-risk baseline, reported on its own scale
     # and deliberately absent from the IPCW Brier comparison.
+    # aalen_johansen_recovery returns 1 MINUS the cumulative incidence, so that it is
+    # directly comparable with a survival curve. The artifact stores the incidence
+    # itself, which is the quantity its name promises.
     aj = aalen_johansen_recovery(y, codes, TIME_GRID)
-    save_frame(pd.DataFrame({"t": TIME_GRID, "cumulative_incidence": aj}),
+    save_frame(pd.DataFrame({"t": TIME_GRID,
+                             "cumulative_incidence": 1.0 - aj,
+                             "net_survival_scale": aj}),
                f"landmark_recovery_aj_cif{suffix}",
                "Aalen-Johansen cumulative incidence of recovery before another "
                "qualifying disaster, whole cohort. Descriptive: a cumulative-incidence "

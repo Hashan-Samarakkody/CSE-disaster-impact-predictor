@@ -81,15 +81,23 @@ def test_y3_every_model_scores_the_same_test_events(y3_oof):
     assert per_model.nunique() == 1
 
 
-def test_y3_durations_and_censoring_match_the_frozen_dataset(y3_oof):
-    data = pd.read_parquet(artifact_file("dataset.parquet")).reset_index(drop=True)
+def test_y3_durations_and_censoring_match_the_frozen_labels(y3_oof):
+    """Checked against landmark_recovery_labels, NOT dataset.parquet.
+
+    dataset.parquet's Y3_ASPI_Recovery_Time is onset-clocked and spans the 52-event
+    cohort; the landmark durations are clocked from drawdown entry over 51 events. The
+    two are different quantities, so the label artifact is the only valid reference.
+    """
+    labels = pd.read_parquet(artifact_file("landmark_recovery_labels.parquet"))
+    labels = labels.set_index("event_id")
     for model, g in y3_oof.groupby("model"):
         rows = g["row"].to_numpy()
         np.testing.assert_allclose(g["duration"].to_numpy(float),
-                                   data["Y3_ASPI_Recovery_Time"].to_numpy(float)[rows],
+                                   labels.loc[rows, "duration"].to_numpy(float),
                                    err_msg=model)
         assert (g["event_observed"].to_numpy() ==
-                ~data["Y3_censored"].to_numpy(bool)[rows]).all(), model
+                labels.loc[rows, "event_observed"].to_numpy(bool)).all(), model
+        assert labels.loc[rows, "in_cohort"].all(), f"{model} scored a non-cohort event"
 
 
 def test_y3_recovery_probabilities_are_monotone_and_bounded(y3_oof):
@@ -111,13 +119,14 @@ def test_y3_concordance_verdicts_match_their_own_intervals():
     verdict string drifting away from the interval that produced it rather than pinning
     a particular finding."""
     m = pd.read_parquet(artifact_file("landmark_recovery_metrics.parquet"))
-    # 9 under the landmark estimand (R7-T5): 3 baselines + Weibull/log-normal AFT
-    # at k in {5, 10, 20}. Was 16 before the cohort was restricted to drawdown
-    # events: the six two_stage_* arms modelled P(drawdown) x AFT, which is not
-    # estimable once every cohort member is in drawdown by construction, and the
-    # Cox arm needs COX_MIN_EVENTS recoveries the smaller cohort no longer supplies.
+    # 9 under the landmark estimand: 2 baselines (training-fold Kaplan-Meier, training
+    # median) + Weibull/log-normal AFT at k in {5, 10, 20} + Cox at k = 5. The six
+    # two_stage_* arms of the old 52-event grid modelled P(drawdown) x AFT, which is not
+    # estimable once every cohort member is in drawdown by construction.
     assert len(m) == 9
-    assert "aalen_johansen_competing_risks" in set(m["model"])
+    # Aalen-Johansen is deliberately NOT here (RC-07): a cumulative-incidence
+    # probability is not commensurable with a cause-specific net-survival Brier score.
+    assert "aalen_johansen_competing_risks" not in set(m["model"])
     assert m["c_index"].between(0.0, 1.0).all()
     assert (m["c_index_ci_low"] <= m["c_index"]).all()
     assert (m["c_index"] <= m["c_index_ci_high"]).all()
