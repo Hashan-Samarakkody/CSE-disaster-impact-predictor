@@ -11,7 +11,13 @@
   "exclusion_rule": "Candidates excluded from each real event's window [-5, +20]. Pool filtered to same calendar month, different year, vol ratio <= 3.0 (20-session realised vol).",
   "vol_window": 20,
   "vol_ratio_filter": 3.0,
-  "n_real_events": 74,
+  "min_estimation_rows": 60,
+  "n_events_return": 74,
+  "n_events_volume": 61,
+  "n_relaxed_pools_return": 0,
+  "n_relaxed_pools_volume": 0,
+  "relaxation_log_return": [],
+  "relaxation_log_volume": [],
   "estimation_window": 250,
-  "note": "Kolari-Pynnonen (2010) is uninformative in this single-index design (mean pairwise residual correlation 0.998 for returns, 1.000 for volume). This randomization test provides the correct reference distribution for CAAR/CAAV at horizons 1, 5, 10, 20 trading sessions."
+  "note": "Kolari-Pynnonen (2010) is uninformative in this single-index design (mean pairwise residual correlation 0.998 for returns, 1.000 for volume). Volume series uses 66 events (those with valid log_volume at event session). MIN_ESTIMATION_ROWS=60 matches src.targets.abnormal_returns. p-value: rank-based two-sided = (1 + #{|b| >= |obs|}) / (1 + B)."
 }

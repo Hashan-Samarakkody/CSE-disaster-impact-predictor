@@ -1,0 +1,674 @@
+{
+  "artifacts": {
+    "artifacts/results/collinearity_rule.json": {
+      "bytes": 1802,
+      "group": "results",
+      "sha256": "549c9dd43241b8e21dae3b622b3798aa7c5f925368f09317c40e95bc3efa12a6"
+    },
+    "artifacts/results/feature_spec.json": {
+      "bytes": 5285,
+      "group": "results",
+      "sha256": "35776277cf5a64bffc7637bbdab79f277b399880e8774f4932fb50fc974b3cc9"
+    },
+    "artifacts/results/frozen_baseline.json": {
+      "bytes": 209991,
+      "group": "results",
+      "sha256": "e14bbc260d0172f548e6a13c511dc2bd10b4a86e91543f85512b3078fcb961ab"
+    },
+    "artifacts/results/frozen_baseline_superseded_f076bd96.json": {
+      "bytes": 194102,
+      "group": "results",
+      "sha256": "d8a72a17aee3e0c96ba6f227790d76bd23081dab7a279e03248a88220055ed19"
+    },
+    "artifacts/results/placebo_event_study_provenance.json": {
+      "bytes": 2575,
+      "group": "results",
+      "sha256": "1a0c45eecb7de8ec912f9fe7660d28e0de85548fc4cde3080c31d4c2c0c5dc43"
+    },
+    "artifacts/results/r7_numbers.json": {
+      "bytes": 476,
+      "group": "results",
+      "sha256": "44a338a74f00cf996f02c82f0e9f1a1576e947e00a5185f7f40144b701ba188b"
+    },
+    "artifacts/results/r7_output_hashes.json": {
+      "bytes": 26609,
+      "group": "results",
+      "sha256": "a5c887d711cb87bf6ffe925bde3cdf5e4aefb32e858406cb1794622ea8adada6"
+    },
+    "artifacts/results/train_fit_r2.json": {
+      "bytes": 234,
+      "group": "results",
+      "sha256": "17d0b7addc6ed6c8956c3067b0bd009b56eefc0b6bc267805c6bc3a7580fe847"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_category_metrics.parquet": {
+      "bytes": 7451,
+      "group": "superseded",
+      "sha256": "37dd8e3cf9f13c15750e0a0eea15e0bd30ddab677498a8bb45e67b2a3d47552a"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_category_metrics_excl_competing.parquet": {
+      "bytes": 7393,
+      "group": "superseded",
+      "sha256": "bf051c71a96d660dd03e34200243e80cbcbd95b57c159a8196497f6629bc9713"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_grid_metrics.parquet": {
+      "bytes": 16453,
+      "group": "superseded",
+      "sha256": "4b76e183ecaa8c0478d72d67b847a86574ddf1dbeabee51488240cd4488132fd"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_grid_metrics_excl_competing.parquet": {
+      "bytes": 16417,
+      "group": "superseded",
+      "sha256": "8fa9b532add9d0980dbc744cfb725aa9729f332955ffd0dd8cd577c090912ed7"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_grid_predictions.parquet": {
+      "bytes": 14601,
+      "group": "superseded",
+      "sha256": "6829c45b5a410c3a2eaf8065afd49b8bcfeb7c0086cbbfb663daea821cfdf45f"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_grid_predictions_excl_competing.parquet": {
+      "bytes": 12066,
+      "group": "superseded",
+      "sha256": "2c624ac6236fddaf4517db19cad7c4515fbc6f141266367e746f0578ecad0da0"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_probability_calibration.parquet": {
+      "bytes": 5020,
+      "group": "superseded",
+      "sha256": "822cbf8d373ff01080a80e7c249f558bc2e84c56c72aad0a500c56070c64c95d"
+    },
+    "artifacts/superseded/2026-12-22_landmark52/recovery_probability_calibration_excl_competing.parquet": {
+      "bytes": 4994,
+      "group": "superseded",
+      "sha256": "85bc2dbc5cce8e18d97ebb1b8c2d5af5d5148255e588b684d66332c5e51bc728"
+    },
+    "artifacts/tables/ablation_block_contrib.parquet": {
+      "bytes": 6648,
+      "group": "tables",
+      "sha256": "c22b73a37995132223a8f8e477c879f714cec95311eabb9b1d7fd7f27ed2a22c"
+    },
+    "artifacts/tables/ablation_blocks.parquet": {
+      "bytes": 5260,
+      "group": "tables",
+      "sha256": "d3d8e0bed71e84b82b8a436699ef26edee29ad51c14b9ea90564c2807053dc0a"
+    },
+    "artifacts/tables/abnormal_return_variants.parquet": {
+      "bytes": 15712,
+      "group": "tables",
+      "sha256": "72b719a6e86c6ad946691a6f01cdc5870dd909926b0bc9131e832b14b83456cc"
+    },
+    "artifacts/tables/analysis_map.parquet": {
+      "bytes": 11617,
+      "group": "tables",
+      "sha256": "9dd42164b8db54a49de6e37eedd5c47e59c1d444d1b1366459b3e952b8be8b77"
+    },
+    "artifacts/tables/aspi_direction_diagnostics.parquet": {
+      "bytes": 20917,
+      "group": "tables",
+      "sha256": "252304ce8cf06ceda9c8df098741bb20a96b225988bc367fccf54084bbc75426"
+    },
+    "artifacts/tables/aspi_direction_metrics.parquet": {
+      "bytes": 12490,
+      "group": "tables",
+      "sha256": "5189453e8505c5887ba79e0475ec19750cef1f3654293691a2dcf2358470c65f"
+    },
+    "artifacts/tables/aspi_direction_permutation.parquet": {
+      "bytes": 13468,
+      "group": "tables",
+      "sha256": "225fdc77f90d2ba1986d12702ecbcc896bcbcfa8441332c26ef7f56a0aec04ee"
+    },
+    "artifacts/tables/aspi_direction_permutation_refit.parquet": {
+      "bytes": 9981,
+      "group": "tables",
+      "sha256": "0a895d41844c1b64bc957a732ecb64e25f799c559fa4d21c8c4fd36bb64deb12"
+    },
+    "artifacts/tables/aspi_direction_predictions.parquet": {
+      "bytes": 10938,
+      "group": "tables",
+      "sha256": "0894b4237fcc39fb2f6aaa05640c08163ae8bb79b2c689192b4be99210c6d8a1"
+    },
+    "artifacts/tables/aspi_expected_return_market_only.parquet": {
+      "bytes": 6712,
+      "group": "tables",
+      "sha256": "14e4e4c036b9b7b1c724b269ca17280b0eb450ca911037aea6d834a1b255144f"
+    },
+    "artifacts/tables/aspi_grid_feature_stability.parquet": {
+      "bytes": 13452,
+      "group": "tables",
+      "sha256": "4f940ee89d3f71c36bea4e7140193a7e8b20b49fb1484bae3a45dd380d02583e"
+    },
+    "artifacts/tables/aspi_grid_metrics.parquet": {
+      "bytes": 33929,
+      "group": "tables",
+      "sha256": "44ae28be8601aa8fada170d9887dd778e5184f74631ab679eba0b059e5b9f990"
+    },
+    "artifacts/tables/aspi_grid_predictions.parquet": {
+      "bytes": 175986,
+      "group": "tables",
+      "sha256": "718b66f5ee7747f9852f256516ab3141fbf2f65655d2b11f25d4876a36bcef23"
+    },
+    "artifacts/tables/aspi_grid_verdicts.parquet": {
+      "bytes": 12202,
+      "group": "tables",
+      "sha256": "2c80ac30be15c7a71883794dea87be5b16ae5d1665e72f81b59ec05e06d93bf5"
+    },
+    "artifacts/tables/aspi_grid_verdicts_exploratory.parquet": {
+      "bytes": 81631,
+      "group": "tables",
+      "sha256": "340cfef7aaf2e8135956cc3fd1c67fde86355df59c4d474d08d59c0fc3fe11a2"
+    },
+    "artifacts/tables/availability_ledger_predictors.csv": {
+      "bytes": 9344,
+      "group": "tables",
+      "sha256": "9ce14bd263d3500e4983111b7ffa848e087537e594a115b3307465e700bd38a7"
+    },
+    "artifacts/tables/classification_summary.parquet": {
+      "bytes": 14855,
+      "group": "tables",
+      "sha256": "c56c467ccd5cb325a90b886403ed24e72d5e45c2849a24044f8a1199223254b5"
+    },
+    "artifacts/tables/conformal_coverage.parquet": {
+      "bytes": 5303,
+      "group": "tables",
+      "sha256": "3965b6d6ee6da6010ecb5ceb143345a71c0f7f078c9896b8d1ff69935797c714"
+    },
+    "artifacts/tables/corr_pairs_above_075.parquet": {
+      "bytes": 6750,
+      "group": "tables",
+      "sha256": "bae8f750e180fd8c23b1d5e7910f445d57bf8ea25621e093e9dbce196c220deb"
+    },
+    "artifacts/tables/dataset.csv": {
+      "bytes": 126693,
+      "group": "tables",
+      "sha256": "7a5e0da7ac9330ad98ed3aa73bef94a391dd683d5c3f2e914c2bef9956a1a534"
+    },
+    "artifacts/tables/dataset.parquet": {
+      "bytes": 158665,
+      "group": "tables",
+      "sha256": "1dca8c78e0afecce2e59a50c493eea4f5e92cebb3e3b92ff15434b35e53f2345"
+    },
+    "artifacts/tables/disasters.parquet": {
+      "bytes": 18871,
+      "group": "tables",
+      "sha256": "badfbfcd810be06d30ae5f84c0dc1d3ed8ecc95f5446b1d8458610c9bad3eca6"
+    },
+    "artifacts/tables/episode_clusters.parquet": {
+      "bytes": 6580,
+      "group": "tables",
+      "sha256": "c14ba77409ef57d0dd7144c88a5466f2a064d3df9d452b5588b212bcc0f98b1d"
+    },
+    "artifacts/tables/equivalence_test.parquet": {
+      "bytes": 10203,
+      "group": "tables",
+      "sha256": "a9fef43345855dc1f5419449a86102de34881efb9b50e7d3d9b2841ebe97d663"
+    },
+    "artifacts/tables/event_list.parquet": {
+      "bytes": 7424,
+      "group": "tables",
+      "sha256": "eae42189d602dca34bdd99eb5ac8b907096ae3748688e5290d230f16a9ff9d20"
+    },
+    "artifacts/tables/event_study_caar.parquet": {
+      "bytes": 14349,
+      "group": "tables",
+      "sha256": "fba9345926caf85bf9bf441f0ca6319d5916731a7a7f593211a8454a17482ecb"
+    },
+    "artifacts/tables/event_study_randomization.parquet": {
+      "bytes": 9114,
+      "group": "tables",
+      "sha256": "f11559c7173fe01ec086e061329abd7f2b58bbc431bee0662f587d9b5ded161a"
+    },
+    "artifacts/tables/exact_date_sensitivity.parquet": {
+      "bytes": 4285,
+      "group": "tables",
+      "sha256": "7e9d541dd949f6bd86e2697ccaa32774e7e38ce0f381e666cbd66d88ba9991b1"
+    },
+    "artifacts/tables/feature_availability.parquet": {
+      "bytes": 8187,
+      "group": "tables",
+      "sha256": "732f4a6a5bbb702e805d4d7f68898ab208c9c68ce93414ac5e9dc27f867e3c81"
+    },
+    "artifacts/tables/hurdle_table.parquet": {
+      "bytes": 3253,
+      "group": "tables",
+      "sha256": "9035aa464530bbab00b77a0d6d96b58e5f188aaac429af1d3984a93d05e41e54"
+    },
+    "artifacts/tables/in_scope.parquet": {
+      "bytes": 23847,
+      "group": "tables",
+      "sha256": "7dd34dae7547ebeb7b9039d94242fd54b2bb035fcbe773c168f2339f8895e517"
+    },
+    "artifacts/tables/landmark_recovery_aj_cif.parquet": {
+      "bytes": 3676,
+      "group": "tables",
+      "sha256": "eb34da2512ad701c72e843c72a843151922caf327596b3fd29f533631b3c019f"
+    },
+    "artifacts/tables/landmark_recovery_aj_cif_excl_competing.parquet": {
+      "bytes": 3747,
+      "group": "tables",
+      "sha256": "27576e8dba4e0c1925af9deb96e4b01f6d0351bb52a6a35e4121e2a57687cf18"
+    },
+    "artifacts/tables/landmark_recovery_calibration.parquet": {
+      "bytes": 4937,
+      "group": "tables",
+      "sha256": "ec2c46c2523aa3f91f1222b38972af631410d6661e165d219d3af6ed29d57905"
+    },
+    "artifacts/tables/landmark_recovery_calibration_excl_competing.parquet": {
+      "bytes": 4924,
+      "group": "tables",
+      "sha256": "e42e5ee6e242e2cec65545a570631c9fc9c33d1382b40bbce8fc01c1ad7c042d"
+    },
+    "artifacts/tables/landmark_recovery_category_metrics.parquet": {
+      "bytes": 7461,
+      "group": "tables",
+      "sha256": "f351d11b929925e51624f798372885cdf5008abf09d6710512046c5ae4dddf54"
+    },
+    "artifacts/tables/landmark_recovery_category_metrics_excl_competing.parquet": {
+      "bytes": 7409,
+      "group": "tables",
+      "sha256": "6e713ec564d8c5b698c2009375836511550eefe11f932d906cd6b3ea78357f9b"
+    },
+    "artifacts/tables/landmark_recovery_fold_support.parquet": {
+      "bytes": 6898,
+      "group": "tables",
+      "sha256": "48e327d66eec3cf1e12b616a51716b1f13ca48eeb4e7a12751bc5657b763227d"
+    },
+    "artifacts/tables/landmark_recovery_fold_support_excl_competing.parquet": {
+      "bytes": 6882,
+      "group": "tables",
+      "sha256": "bdf20854ae0c361f99d57a9ec0796a71f4111e4bfa7662a9107b410a44ef8683"
+    },
+    "artifacts/tables/landmark_recovery_labels.parquet": {
+      "bytes": 9283,
+      "group": "tables",
+      "sha256": "c2995b757fbec96d0e2525e2f6bf54348379ead234d3e4779c33b33084754962"
+    },
+    "artifacts/tables/landmark_recovery_metrics.parquet": {
+      "bytes": 22625,
+      "group": "tables",
+      "sha256": "b5d3ffad51e6e82f86bca9188725a325dcece60855ecfed3bca1af0e72622a6b"
+    },
+    "artifacts/tables/landmark_recovery_metrics_excl_competing.parquet": {
+      "bytes": 22608,
+      "group": "tables",
+      "sha256": "1cb769fad7cafc596f955cbf1a1cd39138fa85db19050eb1e3d9b5b88e0f3e92"
+    },
+    "artifacts/tables/landmark_recovery_predictions.parquet": {
+      "bytes": 18138,
+      "group": "tables",
+      "sha256": "4a487407a0e9586b0a582ce1871f37fcb96a5947db60d7f5a1e31545275996cb"
+    },
+    "artifacts/tables/landmark_recovery_predictions_excl_competing.parquet": {
+      "bytes": 14826,
+      "group": "tables",
+      "sha256": "16236b053d841bcadb58c3303ac8a0238c44b1d466d623b70bd7599c9749fa6f"
+    },
+    "artifacts/tables/ledger_reconciliation.csv": {
+      "bytes": 33496,
+      "group": "tables",
+      "sha256": "f46878b527db7ce33ca7f861105f00824ffff780016da58eb6748a5c9f984f7a"
+    },
+    "artifacts/tables/macro.parquet": {
+      "bytes": 5072,
+      "group": "tables",
+      "sha256": "5b9d027088ca126659064f78b2f5799c55c81a68e5b1d55ed7983f10625ddb4d"
+    },
+    "artifacts/tables/market.parquet": {
+      "bytes": 140890,
+      "group": "tables",
+      "sha256": "5a4bdd1e1569de1eadffcd9b36c1b6bd57b816349c57eda6ce14bab29d0349e1"
+    },
+    "artifacts/tables/market_feats.parquet": {
+      "bytes": 1755881,
+      "group": "tables",
+      "sha256": "3bf7e4fae5cb66a5b49899017716910a259c0d4222c487de5ef4bf99ff0a50ce"
+    },
+    "artifacts/tables/matched_nondisaster_forecast.parquet": {
+      "bytes": 5076,
+      "group": "tables",
+      "sha256": "07cb14e77ab8764f95517d8a36301ea40aeff1aa95a178de231f5f181625883a"
+    },
+    "artifacts/tables/minimum_detectable_effect.parquet": {
+      "bytes": 6444,
+      "group": "tables",
+      "sha256": "ddd790ac07dbf0da13b96b00979576a409688f2d41d4d26c58be452e62c67fcf"
+    },
+    "artifacts/tables/missingness_class_table.parquet": {
+      "bytes": 7410,
+      "group": "tables",
+      "sha256": "b89208af7d8821a7b02ec55429022a025180a0033ead3362dd778a2e80324e01"
+    },
+    "artifacts/tables/placebo_event_study.parquet": {
+      "bytes": 12702,
+      "group": "tables",
+      "sha256": "d9a2e94bcbdb0dd43cf7190b78562f2d112492b55e91810e13996b7f25f2d487"
+    },
+    "artifacts/tables/population_overlap.parquet": {
+      "bytes": 7102,
+      "group": "tables",
+      "sha256": "42c703608bb056794496dc6f16e1a6bb65f60c7b6db62452bf6d2d051e09a10c"
+    },
+    "artifacts/tables/population_summary.parquet": {
+      "bytes": 7206,
+      "group": "tables",
+      "sha256": "e7e73d74b224efb59ed88d486764514538fe37502379a4a69c10733712c37bf4"
+    },
+    "artifacts/tables/prediction_ledger.parquet": {
+      "bytes": 192589,
+      "group": "tables",
+      "sha256": "4a6b594a405d3e07558bd42edcd03a94585e9b4ef7ae5454e68b37b35e5b64aa"
+    },
+    "artifacts/tables/r7_baseline_ledger_vs_grid.csv": {
+      "bytes": 70554,
+      "group": "tables",
+      "sha256": "7c68203e222dc55914c326f05fc24a86a5a8b2e964e0a90d30af6eba9f6bfd48"
+    },
+    "artifacts/tables/r7_label_overlap.parquet": {
+      "bytes": 4167,
+      "group": "tables",
+      "sha256": "5b677e296147fc87933c9d0aad08e04fc746628dd43d03a26f8d3c3a4f6b1e2b"
+    },
+    "artifacts/tables/recovery_cif_baseline.parquet": {
+      "bytes": 7397,
+      "group": "tables",
+      "sha256": "7fec95e27506d4081b3c635be529856009ae139810aa8f7286e3e6ab80846c6d"
+    },
+    "artifacts/tables/recovery_cif_baseline_by_fold.parquet": {
+      "bytes": 4000,
+      "group": "tables",
+      "sha256": "fc1d28eb443d228cd2a81ba29a4cdf93adedb4b06db9acff4a29e665609ca8ea"
+    },
+    "artifacts/tables/recovery_state_descriptives.parquet": {
+      "bytes": 8596,
+      "group": "tables",
+      "sha256": "898cd545630e6c3276e409850a4a6e5847fb19711603dd53cb202b96b7a1c80f"
+    },
+    "artifacts/tables/robustness_suite.parquet": {
+      "bytes": 9131,
+      "group": "tables",
+      "sha256": "f116f68a6e58ee1105f51916f2e8ede55220c3d43085c585b443989ad936c039"
+    },
+    "artifacts/tables/sample_accounting.parquet": {
+      "bytes": 10522,
+      "group": "tables",
+      "sha256": "d69f29b8b9ab43d7b921a9c9812ab804dd94305997e8b675ffb98f3dab770cee"
+    },
+    "artifacts/tables/sample_flow.parquet": {
+      "bytes": 4108,
+      "group": "tables",
+      "sha256": "380bcbd01bc436b738bde16cfec27fe4ce7fa874eee2de80bb3f562096a5e983"
+    },
+    "artifacts/tables/search_grids.parquet": {
+      "bytes": 3697,
+      "group": "tables",
+      "sha256": "5d62faa946b926995e2eeea5a44a1548f5e7c7c71551da89c1e264ee66f07a03"
+    },
+    "artifacts/tables/sector_classification_summary.parquet": {
+      "bytes": 14860,
+      "group": "tables",
+      "sha256": "89666b2081c248bb659eacfa11894fefa4bd95f19661abfe7ce274d2fd0ea75e"
+    },
+    "artifacts/tables/sector_panel.parquet": {
+      "bytes": 410043,
+      "group": "tables",
+      "sha256": "a4a01773795e134c62f69909946da13a9ee0962e23e34cbd7512b3bdc2644138"
+    },
+    "artifacts/tables/sector_panel_summary.parquet": {
+      "bytes": 5310,
+      "group": "tables",
+      "sha256": "eaa420c2a9f230da0618b229e1aba79464678d62b021b3793680d78e80344ddc"
+    },
+    "artifacts/tables/sector_panel_verdict.parquet": {
+      "bytes": 6505,
+      "group": "tables",
+      "sha256": "eeb1dbde9422fd27cbf431316125f6d096b44c692e8ce184ff4f0276aaa3aadd"
+    },
+    "artifacts/tables/sector_per_sector.parquet": {
+      "bytes": 5557,
+      "group": "tables",
+      "sha256": "edcfc8d32c4d2ff73bd480a47f36cae5654fdeda452aadfdac470c469e9bb52c"
+    },
+    "artifacts/tables/selected_features_final.parquet": {
+      "bytes": 5147,
+      "group": "tables",
+      "sha256": "0ef4801932b0a380a7fbc372c329f9d47e1500f2a6b2488d8635757077095adc"
+    },
+    "artifacts/tables/selected_hyperparameters.parquet": {
+      "bytes": 4881,
+      "group": "tables",
+      "sha256": "a41d5ca432224bcc73c5e6dc6b388af6b9b508a211e8e102179b6ce322c035d7"
+    },
+    "artifacts/tables/severity_coverage.parquet": {
+      "bytes": 5632,
+      "group": "tables",
+      "sha256": "5aa8343caecd141b9dd5cf21dd02cdff99504c298785be59698b9865ebbb859b"
+    },
+    "artifacts/tables/smogn_ablation.parquet": {
+      "bytes": 5103,
+      "group": "tables",
+      "sha256": "8fb3c4809809603b487fc8fc0c2a14666ec9f7dce0c48ba2b66f7682afb67177"
+    },
+    "artifacts/tables/sp500.parquet": {
+      "bytes": 123732,
+      "group": "tables",
+      "sha256": "8235bac7e080df4a5985292d6a40ab856cf4c88208a1f0c68f2edc8c13e891ad"
+    },
+    "artifacts/tables/survival_calibration.parquet": {
+      "bytes": 7118,
+      "group": "tables",
+      "sha256": "6b5f6b0a22ed836b86eb696ad60ab01dd9b97953e95d0de3cfd33d9b90e8ca93"
+    },
+    "artifacts/tables/survival_discrimination.parquet": {
+      "bytes": 18439,
+      "group": "tables",
+      "sha256": "3f230ae3331a0fa3344cc94e838239212e2c06de8616e9465ba808d8812ec81d"
+    },
+    "artifacts/tables/turnover_by_hazard.parquet": {
+      "bytes": 5099,
+      "group": "tables",
+      "sha256": "4e734f224a71becbd6771704e1325f800db2fabf3c67a56c59ebc7982353587f"
+    },
+    "artifacts/tables/verdict_table.parquet": {
+      "bytes": 18247,
+      "group": "tables",
+      "sha256": "45eedcba8ddc23004d7b60aae9a8b8186d3e7e08ec7ad79a05e656ecf97060d5"
+    },
+    "artifacts/tables/volume_sensitivity_horizons.parquet": {
+      "bytes": 5277,
+      "group": "tables",
+      "sha256": "cf093cb04fe4a4c477e67e2a312a2d20200ae239a4b5ac3e19e4857ea38024a6"
+    },
+    "artifacts/tables/window_spans.parquet": {
+      "bytes": 8339,
+      "group": "tables",
+      "sha256": "a497f3b75a3cca941cc499c92426e5c739f5b059d368cde1fb604a288855c42e"
+    },
+    "artifacts/tables/y1_experiments_ranked.csv": {
+      "bytes": 4589,
+      "group": "tables",
+      "sha256": "cbf2956f9d2f660c4b978f8a686126d9f19da70a0ad7982ff5ded880d663de6c"
+    },
+    "artifacts/tables/y1_feature_stability.csv": {
+      "bytes": 992,
+      "group": "tables",
+      "sha256": "5530057fe22337e496a136bde86dc81c2aa9028432620743c8ffdf5b234d9d08"
+    },
+    "docs/figures/Turnover_by_hazard.png": {
+      "bytes": 4809,
+      "group": "figures",
+      "sha256": "35e4c46f3161c1bf6998144aecd6c995f70d9ad4a19c84159b1d1c6ec0d53714"
+    },
+    "docs/figures/eda_01_missingness_matrix.png": {
+      "bytes": 552680,
+      "group": "figures",
+      "sha256": "4df99e48f33a5b6924bc7a3139e8ba7475de1729596ccfae01a23945225c4414"
+    },
+    "docs/figures/eda_02_missingness_ranked.png": {
+      "bytes": 233378,
+      "group": "figures",
+      "sha256": "55b13c181020448093cb5dedf32736b2c7c9e68c14d29c25db552c681abb0583"
+    },
+    "docs/figures/eda_03_outliers.png": {
+      "bytes": 181950,
+      "group": "figures",
+      "sha256": "9cc10c955cdb87b4d917cf67b2c02559723e0da79a42df424d6fb8b4c0dca5f4"
+    },
+    "docs/figures/eda_04_feature_distributions.png": {
+      "bytes": 144550,
+      "group": "figures",
+      "sha256": "c47a769b380afb669be2ed982cc10edd2b246fdbace00112fdda462f244ae44e"
+    },
+    "docs/figures/eda_05_qq_targets.png": {
+      "bytes": 174235,
+      "group": "figures",
+      "sha256": "40801000a6a07231dd33f129407c3e69df45936c15131a815aec84d958998ed3"
+    },
+    "docs/figures/eda_06_scatter_matrix.png": {
+      "bytes": 356536,
+      "group": "figures",
+      "sha256": "e6ebe68dc4065d0bc02674925603d66846d76dabb2d80050ee36880d119921dd"
+    },
+    "docs/figures/eda_07_corr_Y1_ASPI_5D_Forward_LogReturn_Pct.png": {
+      "bytes": 161971,
+      "group": "figures",
+      "sha256": "e21284f6cb4dd7419dba2d0007fd31c380a85de8ba8052df61bf5c2c9c6c1489"
+    },
+    "docs/figures/eda_07_corr_Y2_5D_Forward_AbnormalVolume_LogRatio.png": {
+      "bytes": 160569,
+      "group": "figures",
+      "sha256": "e5f92805511cfaeedc3e87cfebdb17fdd9834964e6bcaca882580d9666471059"
+    },
+    "docs/figures/eda_07_corr_Y3_ASPI_Recovery_Time.png": {
+      "bytes": 152003,
+      "group": "figures",
+      "sha256": "55e05dfb55ef345374594ad37e0736da6a07bd6e45d308dac69e9c7f92e7322d"
+    },
+    "docs/figures/eda_08_event_timeline.png": {
+      "bytes": 166254,
+      "group": "figures",
+      "sha256": "0e6cfaa559a9178c834fd21e3fe5bb45d936a2f49bdd61ad428bdf9962d40367"
+    },
+    "docs/figures/eda_09_class_balance.png": {
+      "bytes": 145940,
+      "group": "figures",
+      "sha256": "58c9b663df5dbf42aced3febc79d0b849452aa999b5854c6859a8a05a2716ffb"
+    },
+    "docs/figures/eda_10_sector_coverage.png": {
+      "bytes": 174726,
+      "group": "figures",
+      "sha256": "d85b04bc8e68521981e8d5af3a3ae082e7f10b0921ad80c213832d42ca3448a7"
+    },
+    "docs/figures/eda_11_sample_flow.png": {
+      "bytes": 110766,
+      "group": "figures",
+      "sha256": "157258f766ac84c7683a1778d9b6b72fdc35376449406480fc01f7619cd44d83"
+    },
+    "docs/figures/fig_02_target_distributions.png": {
+      "bytes": 153197,
+      "group": "figures",
+      "sha256": "fd951ce27bad889652e3b1808dc48f4d22ba31e205bc1fb6fa8b32f39921fa9c"
+    },
+    "docs/figures/fig_03_target_dependence_y1_y3.png": {
+      "bytes": 143024,
+      "group": "figures",
+      "sha256": "06c09bc67d685d75d077d1fa2a2376a656c0b0fbe5d26316612335cfb3948b26"
+    },
+    "docs/figures/fig_04_feature_correlation_heatmap.png": {
+      "bytes": 751416,
+      "group": "figures",
+      "sha256": "7ad110f9d31a6dc16fc83c1a1a939d52937de38c0e2eaa912fc7083abcc997db"
+    },
+    "docs/figures/fig_06_collinearity_vif.png": {
+      "bytes": 359615,
+      "group": "figures",
+      "sha256": "2655661f8a9f83543dc4d3450c63a41bf53d3c2fed35d3b1fdc2b9a9c9217eb3"
+    },
+    "docs/figures/fig_09_walk_forward_folds.png": {
+      "bytes": 154164,
+      "group": "figures",
+      "sha256": "8881b3f6e03cf9b004a498b273c2a63e3067bd9f51a3d009be420490a0566b7a"
+    },
+    "docs/figures/fig_11_conformal_coverage.png": {
+      "bytes": 110675,
+      "group": "figures",
+      "sha256": "3ac943b6b2eac96ad4ccd10d687311f41ed40ea54b7f7b057869492ef6e98f66"
+    },
+    "docs/figures/fig_14_roc_with_ci.png": {
+      "bytes": 203329,
+      "group": "figures",
+      "sha256": "41a362fdb19fea24d3d6fed9cb652994ccef4c5f2a94e21189db9efdfa0ac6da"
+    },
+    "docs/figures/fig_16_pred_vs_realised_realtime_k10.png": {
+      "bytes": 127021,
+      "group": "figures",
+      "sha256": "61b1357b590ef17e320be6ee7e3c0da1f1707eb9def3137e77a692f47ecce0d1"
+    },
+    "docs/figures/fig_17_model_vs_naive_baseline.png": {
+      "bytes": 153642,
+      "group": "figures",
+      "sha256": "7449336d40ed49d00738c8c2fcab32c7ae2f0072907ceebbd13d8fb5a84d8e54"
+    },
+    "docs/figures/fig_18_km_survival_y3.png": {
+      "bytes": 129210,
+      "group": "figures",
+      "sha256": "2134b877e834792eb491250b093d3626ea0e884c9f446eb6942256b3908ad348"
+    },
+    "docs/figures/fig_18_skill_forest_vs_naive_zero.png": {
+      "bytes": 108715,
+      "group": "figures",
+      "sha256": "b77dd54bceb4dd7d932957d2e9814e54b67eb263bae7b1626de16b8773d18f1d"
+    },
+    "docs/figures/fig_18b_skill_forest_vs_train_mean.png": {
+      "bytes": 110347,
+      "group": "figures",
+      "sha256": "739a01762269d154d826cb03b13bc32e67de5feeef42cd014fd28ef8b4763ecd"
+    },
+    "docs/figures/fig_19_pred_vs_actual_y1.png": {
+      "bytes": 169389,
+      "group": "figures",
+      "sha256": "6fc0e045b1b6eca2e50a8ea3ba654c68484e515a0d44ce1f0a337dddb20cc539"
+    },
+    "docs/figures/fig_19_pred_vs_actual_y2.png": {
+      "bytes": 171782,
+      "group": "figures",
+      "sha256": "9a79679c2a0eae349db4b2852ab66f865522f609a4746ea50836c6cec6c77b23"
+    },
+    "docs/figures/fig_19_pred_vs_actual_y3.png": {
+      "bytes": 156767,
+      "group": "figures",
+      "sha256": "b7c2314d9d479822eba4d950fef992e578b954d2897ca073e81036ca6d8ec533"
+    },
+    "docs/figures/fig_20_information_sets_return_k10.png": {
+      "bytes": 77952,
+      "group": "figures",
+      "sha256": "b8313324b5c68ec0f47e8127abb5b407aaac498174c0687f2e7d22f9045370a9"
+    },
+    "docs/figures/fig_24_overfitting_gap.png": {
+      "bytes": 200366,
+      "group": "figures",
+      "sha256": "c80f2e9a7a258e29937eb425347822ef973458236c5f75e0e7621e0d68f42c6e"
+    },
+    "docs/figures/fig_31_sector_response_and_skill.png": {
+      "bytes": 220623,
+      "group": "figures",
+      "sha256": "b32354d98854cac7a57236c725b1a0eab4ff946a82a53230817cd32bb6e4cfac"
+    },
+    "docs/figures/fig_32_event_time_return.png": {
+      "bytes": 202439,
+      "group": "figures",
+      "sha256": "73eee12645f62e963ff6f72f28ff1b46f9eeef3c894f70dd993388b63fd81237"
+    },
+    "docs/figures/fig_32_event_time_volume.png": {
+      "bytes": 166946,
+      "group": "figures",
+      "sha256": "9990cc4dc02d5684166e0c199c7d60cafcda1a430f9efbb79b70ea36504854a3"
+    },
+    "docs/figures/fig_33_event_time_tests.png": {
+      "bytes": 239876,
+      "group": "figures",
+      "sha256": "b1feaa178949fd2a93981c09fc7215e07e216b4afd0ae5b7a049c7986575639b"
+    }
+  },
+  "commit": "310d715e7877eef9177da170864e2c350f39098e",
+  "commit_short": "310d715",
+  "generated_utc": "2026-12-31T05:19:52Z",
+  "n_artifacts": 133,
+  "working_tree_clean": false
+}

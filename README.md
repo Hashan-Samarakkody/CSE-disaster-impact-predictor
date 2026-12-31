@@ -200,6 +200,31 @@ Cached tables in `artifacts/tables/`, fitted models and fold definitions in
 
 ## Reproducibility
 
+One command rebuilds the release:
+
+```bash
+bash scripts/reproduce_r7.sh
+```
+
+It runs the pipeline in declared order, verifies every reported number against the
+artifacts, then runs the test suite, and aborts on the first failure. Add
+`--skip run_aspi_return_grid` to reuse the existing return grid, which takes about three
+hours to rebuild. `scripts/run_all.py` is the orchestration underneath and can be called
+directly on platforms without a POSIX shell.
+
+**Two separate sets of checksums, covering two different stages.** They are not
+alternatives and neither subsumes the other:
+
+| Where | Covers | Written by |
+|---|---|---|
+| `docs/data_sources.md` | the 27 **raw downloaded files**, as retrieved from their sources | recorded at retrieval |
+| `artifacts/results/r7_output_hashes.json` | every **derived artifact** the manuscript reads, plus any final PDFs | `python -m scripts.hash_outputs` |
+
+A changed output hash against an unchanged commit means an artifact was edited by hand
+rather than regenerated, which is exactly what the manifest exists to surface.
+`docs/release_manifest_r7.md` records the release commit, environment, stage timings and
+test summary alongside them.
+
 The seed is fixed at 42 in `src/config/settings.py` and is never varied to obtain a better
 score. Every cached artifact is written with a provenance sidecar naming the retrieval time
 and the library versions that produced it, because several sources are pulled live and

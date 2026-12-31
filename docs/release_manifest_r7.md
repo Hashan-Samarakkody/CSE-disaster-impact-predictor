@@ -1,0 +1,138 @@
+# Release manifest — R7/R8
+
+What was executed, on what, producing which artifacts. The machine-readable companion is
+`artifacts/results/r7_output_hashes.json`; this file is the human-readable summary of the
+same release.
+
+Regenerate both with:
+
+```bash
+bash scripts/reproduce_r7.sh
+python -m scripts.hash_outputs            # add PDF paths to hash the final documents
+```
+
+## Release identity
+
+| Field | Value |
+|---|---|
+| Branch | `main` |
+| Commit at pipeline run | `310d715` |
+| Latest release tag | `v1.5-revision7` |
+| Reproduction command | `bash scripts/reproduce_r7.sh` |
+| Orchestrator | `scripts/run_all.py` (10 stages, fail-closed) |
+| Stage log | `artifacts/logs/run_all_20261231_085001.txt`, `run_all_latest.json` |
+
+The tag `v1.5-revision7` predates the R8 commits. **No R8 tag has been cut**; tagging is
+RC-03's final step and is deliberately left until the release is approved.
+
+## Environment
+
+| Component | Version |
+|---|---|
+| Python | 3.12.10 (Windows 11) |
+| scikit-learn | 1.9.1 |
+| XGBoost | 3.4.1 |
+| lifelines | 0.30.3 |
+| statsmodels | 0.14.4 |
+| NumPy | 2.2.6 |
+| pandas | 2.2.2 |
+| SciPy | 1.14.1 |
+| Lock file | `config/requirements.lock.txt` (SHA-256 begins `f92476e9396ab65f`) |
+
+The lock file still pins scikit-learn 1.5.2, the version used before December 2026. The
+executing environment is 1.9.1. That discrepancy is recorded rather than silently
+reconciled, because several committed artifacts and the two remaining pickles were
+written under 1.5.2 — see *Known limitations*.
+
+Random seed fixed at 42 in `src/config/settings.py`, never varied to obtain a better
+score.
+
+## Pipeline stages
+
+From the run at commit `310d715`. The return grid was skipped: it takes roughly three
+hours and its inputs had not changed.
+
+| # | Stage | Status | Time |
+|---|---|---|---|
+| 1 | `run_aspi_return_grid` | skipped | — |
+| 2 | `build_prediction_ledger` | ok | 33.1 s |
+| 3 | `build_direction_predictions` | ok | 108.2 s |
+| 4 | `run_direction_permutation_test` | ok | 241.5 s |
+| 5 | `run_landmark_recovery` | ok | 262.2 s |
+| 6 | `placebo_randomization_test` | ok | 19.8 s |
+| 7 | `compute_label_overlap` | ok | 12.0 s |
+| 8 | `build_final_tables` | ok | 1.6 s |
+| 9 | `verify_r7_numbers` | ok | 1.6 s |
+| 10 | `verify_reported_numbers` | ok | 1.4 s |
+
+Any stage failure aborts the run and exits non-zero; stage 10 did abort an earlier run
+on a stale guard, which is how that guard was found.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| Test suite | **302 passed, 1 skipped, 0 failed** |
+| `verify_reported_numbers` | **30/30** headline numbers trace to artifacts |
+| `verify_r7_numbers` — identical event sets per target | pass (94 specifications per Y1 horizon, 9 on Y3) |
+| `verify_r7_numbers` — ledger vs grid RMSE | pass, 470/470, max abs difference **0.000e+00** |
+| `verify_r7_numbers` — duplicate prediction keys | 0 |
+| Provenance sidecars | every table artifact has one |
+
+The single skipped test is `test_ledger_counts_are_25_verifiable_and_9_partly_verifiable`
+— see *Known limitations*.
+
+## Checksums
+
+Two distinct sets, covering two different stages. Neither subsumes the other.
+
+| Set | Covers | Location |
+|---|---|---|
+| Raw inputs | the 27 raw downloaded files as retrieved | `docs/data_sources.md` |
+| Derived outputs | 133 artifacts the manuscript reads, plus any final PDFs | `artifacts/results/r7_output_hashes.json` |
+
+Output hashes break down as 82 tables, 35 figures, 8 results, 8 superseded. Pass PDF
+paths to `scripts/hash_outputs.py` to add the final documents before submission.
+
+Provenance sidecars are excluded from hashing: they record a retrieval timestamp, so
+they differ between otherwise identical runs and would make every manifest look changed.
+
+A changed output hash against an unchanged commit means an artifact was edited by hand
+rather than regenerated.
+
+`r7_input_hashes.json`, which the change specification refers to for frozen derived
+inputs, is not present in this checkout.
+
+## Known limitations
+
+These are recorded because a manifest that only lists successes is not a manifest.
+
+1. **The canonical ledger does not cover Y2.** `prediction_ledger.parquet` carries the
+   five Y1 horizons and Y3, not `Y2_5D_Forward_AbnormalVolume_LogRatio`. The 18
+   abnormal-turnover ΔRMSE values exist only in `verdict_table.parquet`, with per-event
+   predictions only in `results_regression.pkl`. They are therefore not reconcilable
+   against the single authoritative export. `verify_r7_numbers` reports this by name on
+   every run.
+
+2. **Two pickles remain in the dependency graph.** `results_regression.pkl` and
+   `splits.pkl` were written under scikit-learn 1.5.2. `freeze_baseline.py` and
+   `tests/test_volume_target_frozen.py` read them. No R8 code loads a pickle.
+
+3. **`freeze_baseline.py` was not rerun.** It unpickles the two files above, and
+   regenerating a frozen guard from objects built under a different library version
+   defeats its purpose. `dataset.parquet` was not rebuilt, so the Y2 targets the guard
+   pins are unchanged and its test passes unchanged — verified rather than regenerated.
+
+4. **The 25-verifiable / 9-partly-verifiable availability split is unavailable.**
+   `artifacts/tables/availability_ledger_predictors.csv` covers all 68 predictors but
+   carries no verification-status column; that per-feature judgement about source release
+   dates was made on branch `revision7-completion` and cannot be derived here without
+   inventing it.
+
+5. **No `manuscript/` tree.** RC-02, RC-11 and the whole of Repository Changes 2 depend
+   on it. It is deliberately not reconstructed from the V3 PDF: re-typing 119 pages would
+   introduce transcription drift into the text the reviewer wants held to one canonical
+   source.
+
+See `docs/revision7_changelog.md` for the full R7 and R8 change record, including every
+reported value that moved and why.

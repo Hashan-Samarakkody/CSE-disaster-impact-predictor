@@ -76,8 +76,23 @@ def test_ex_post_features_are_never_marked_usable_at_the_origin(ledger):
     assert (ep["usable_from_rule"] == "ex_post").all()
 
 
-@pytest.mark.skip(reason="RC-04: artifacts/tables/availability_ledger_predictors.csv "
-                         "carries the 25-verifiable / 9-partly-verifiable counts and "
-                         "lives on branch revision7-completion, not in this checkout")
+def test_ledger_covers_every_predictor_and_is_generated():
+    """The ledger must be exported from the pipeline, not maintained by hand (RC-01)."""
+    csv = ROOT / "artifacts/tables/availability_ledger_predictors.csv"
+    assert csv.exists(), "run scripts/build_feature_availability.py"
+    ledger = pd.read_csv(csv)
+    assert len(ledger) == 68
+    assert int((ledger["info_set"] == "real_time").sum()) == 34
+    assert not (ROOT / "docs/revision7_availability_ledger.csv").exists(), (
+        "the hand-written 7-row docs copy was replaced by the generated ledger")
+
+
+@pytest.mark.skip(reason="RC-04: the 25-verifiable / 9-partly-verifiable split is a "
+                         "per-feature VERIFICATION judgement about source release "
+                         "dates. availability_ledger_predictors.csv now exists and "
+                         "covers all 68 predictors, but carries no verification_status "
+                         "column; that classification was made on branch "
+                         "revision7-completion and cannot be derived from this "
+                         "checkout without inventing it.")
 def test_ledger_counts_are_25_verifiable_and_9_partly_verifiable():
     raise NotImplementedError

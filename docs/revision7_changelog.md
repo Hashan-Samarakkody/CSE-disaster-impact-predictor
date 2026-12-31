@@ -474,6 +474,35 @@ placebo set moves **.099 → .0904**; the thesis quotes .099. Still far above .0
 conclusion is unchanged: the conventional statistics are not mechanically oversized in
 this design.
 
+## RC-03 — release metadata
+
+`scripts/hash_outputs.py` writes `artifacts/results/r7_output_hashes.json`: SHA-256 and
+byte size for every derived artifact the manuscript reads — 133 at commit `310d715`
+(82 tables, 35 figures, 8 results, 8 superseded) — plus any PDFs passed as arguments.
+It records the commit and whether the working tree was clean, and warns when it is not,
+because hashes taken over a dirty tree do not describe a commit. Provenance sidecars are
+excluded: they carry a retrieval timestamp and would make every manifest look changed.
+
+`docs/release_manifest_r7.md` is the human-readable companion: release identity,
+environment, the ten stage timings from a verified green run, the verification results,
+both checksum sets, and a *Known limitations* section naming the Y2 ledger gap, the two
+remaining pickles, the un-rerun frozen baseline, the unavailable 25/9 availability split
+and the missing manuscript tree.
+
+`README.md` gained the one-command reproduction and a scope note distinguishing the two
+checksum sets: the 27 raw-file checksums in `docs/data_sources.md` cover raw downloads,
+`r7_output_hashes.json` covers derived outputs. Neither subsumes the other.
+
+The release run was clean: all ten stages ok, 302 passed / 1 skipped,
+`verify_reported_numbers` 30/30, `verify_r7_numbers` 470/470 with max absolute
+difference 0.000e+00.
+
+**No R8 tag has been cut.** Tagging is RC-03's final step and the specification places it
+after approval, so `v1.5-revision7` remains the latest tag and predates the R8 commits.
+
+`r7_input_hashes.json`, referenced by the specification for frozen derived inputs, is not
+present in this checkout.
+
 ## Not done in this checkout
 
 RC-02, RC-05, RC-11 and all of Repository Changes 2 start from branch
