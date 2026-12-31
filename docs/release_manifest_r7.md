@@ -109,6 +109,10 @@ Two distinct sets, covering two different stages. Neither subsumes the other.
 Output hashes break down as 86 tables, 38 figures, 7 results, 8 superseded. Pass PDF
 paths to `scripts/hash_outputs.py` to add the final documents before submission.
 
+**Order matters when regenerating.** The output set hashes `r7_input_hashes.json`, so
+run `hash_inputs.py`, commit, then `hash_outputs.py`, commit. Reversed, the output file
+records a dirty tree and names a commit it does not describe.
+
 Provenance sidecars are excluded from hashing: they record a retrieval timestamp, so
 they differ between otherwise identical runs and would make every manifest look changed.
 

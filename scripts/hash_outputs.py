@@ -7,6 +7,10 @@ Writes artifacts/results/r7_output_hashes.json. Hashing happens after the pipeli
 a changed hash with an unchanged commit means an artifact was edited by hand rather
 than regenerated — which is the thing a release manifest exists to make visible.
 
+Run order: this set hashes artifacts/results/r7_input_hashes.json, so generate and
+commit that file first (python -m scripts.hash_inputs). Reversed, this file records a
+dirty working tree and names a commit it does not describe.
+
 Scope note: these are OUTPUT hashes. The 27 raw-file checksums in docs/data_sources.md
 cover the raw downloads; they are a different set covering a different stage.
 """
