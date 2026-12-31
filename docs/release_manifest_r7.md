@@ -22,7 +22,7 @@ python -m scripts.hash_outputs            # add PDF paths to hash the final docu
 | Superseded tag | `v1.6-revision8` (at `36c723c`, self-hashing manifest) |
 | Previous release | `v1.5-revision7` |
 | Reproduction command | `bash scripts/reproduce_r7.sh` |
-| Orchestrator | `scripts/run_all.py` (10 stages, fail-closed) |
+| Orchestrator | `scripts/run_all.py` (11 stages, fail-closed) |
 | Stage log | `artifacts/logs/run_all_20261231_085001.txt`, `run_all_latest.json` |
 
 `v1.6.1-revision8` is the R8 release tag. It supersedes `v1.6-revision8`, which was cut at

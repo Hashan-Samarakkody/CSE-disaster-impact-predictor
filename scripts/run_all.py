@@ -12,8 +12,9 @@ Stages (in order):
     6  placebo_randomization_test
     7  compute_label_overlap
     8  build_final_tables
-    9  verify_r7_numbers             identical event sets; ledger-grid reconciliation
-   10  verify_reported_numbers
+    9  make_r7_figures               reference, net-recovery and calibration figures
+   10  verify_r7_numbers             identical event sets; ledger-grid reconciliation
+   11  verify_reported_numbers
 
 Fail-closed: any stage failure aborts the run and exits non-zero.
 Logs: artifacts/logs/run_all_<timestamp>.txt and run_all_latest.json
@@ -41,6 +42,7 @@ STAGES = [
     "placebo_randomization_test",
     "compute_label_overlap",
     "build_final_tables",
+    "make_r7_figures",
     "verify_r7_numbers",
     "verify_reported_numbers",
 ]

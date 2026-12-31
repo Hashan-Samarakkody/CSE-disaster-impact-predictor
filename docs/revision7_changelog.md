@@ -544,3 +544,61 @@ The hash set is unchanged between the two tags in substance — `aeeadf5` record
 artifacts with a clean tree, and the commits after it touch only documentation, none of
 which `hash_outputs.py` reads. So the checksums carried by `v1.6.1-revision8` verify against
 its own tree.
+
+## R8 (A3/RC-05): matched-date reference analysis
+
+`scripts/placebo_randomization_test.py` gained a second, matched analysis beside the
+descriptive one. Three defects motivated it.
+
+**The event set moved with the horizon.** The descriptive statistic averages with
+`nanmean`, so an event whose cumulative path is truncated at k=20 still contributes at
+k=1. Observed and placebo values at the same k could therefore rest on different events.
+`_reference_analysis` admits an event only if its own path and at least `MIN_POOL = 10`
+candidate paths are finite all the way to k=20, then holds that set fixed across every k
+and every draw.
+
+**Observed and placebo came from different samples.** The descriptive table reads its
+observed value from `event_study_caar.parquet`, whose turnover series pools **66** events,
+while its placebo distribution is built from the **61** events this script can price. The
+turnover p-values in the table therefore compare a 66-event statistic against a 61-event
+reference distribution. The published numbers are left untouched, but two new columns,
+`observed_n_events` and `event_sets_match`, now record the mismatch on the face of the
+artifact, and `tests/test_placebo_randomization.py` asserts it is flagged. The reference
+analysis recomputes the observed value with the placebo estimator, so its two sides match
+by construction.
+
+**Only four horizons were kept.** The per-session caches already held k=1…20; the export
+now keeps all of them.
+
+New artifacts: `event_study_reference_events.parquet` (series, event_id, event_date) and
+`event_study_reference_paths.parquet` (series, k=1…20, n_events, observed, placebo mean,
+SD, p025, p975, p_randomization), plus a provenance file.
+
+Reference sets: **74 of 74** return events, **61 of 61** turnover events; none dropped for
+a truncated path or a thin pool.
+
+**The 61-event question, answered from the data rather than assumed.** The turnover
+reference set is **identical** to the labelled-turnover set — the 61 events with a non-null
+`Y2_5D_Forward_AbnormalVolume_LogRatio`. The comparison is recorded in the provenance file
+on every run and re-checked by a test, so it cannot quietly stop being true.
+
+Descriptive p-values are unchanged to the last digit (return .6701/.8900/.4893/.6209,
+turnover .9832/.4977/.4509/.4351), confirming the new columns and the reference pass did
+not disturb the existing draw sequence.
+
+`--strict` now refuses a pool thinner than 10 candidates, not only an empty one.
+
+### Figures
+
+`scripts/make_r7_figures.py` is new and runs as pipeline stage 9. It builds three figures
+from artifacts alone:
+
+- `fig_r7_event_study_reference.png` — replaces thesis Fig. 9. Observed matched path
+  against its placebo band, one event set per series at every k.
+- `fig_r7_km_net_recovery.png` — the thesis labelled this curve "Probability of recovery"
+  over the 52-event cohort. It is net recovery, 1 − Kaplan–Meier with the competing event
+  censored, on the 51-event landmark cohort. The Aalen–Johansen incidence is drawn beside
+  it, and lies below it as it must; a reader given only the net curve would read it as the
+  incidence.
+- `fig_r7_recovery_calibration.png` — titled as held-out, with N read from the predictions
+  artifact (22) rather than hard-coded.

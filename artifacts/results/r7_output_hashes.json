@@ -206,9 +206,19 @@
       "sha256": "fba9345926caf85bf9bf441f0ca6319d5916731a7a7f593211a8454a17482ecb"
     },
     "artifacts/tables/event_study_randomization.parquet": {
-      "bytes": 9114,
+      "bytes": 10424,
       "group": "tables",
-      "sha256": "f11559c7173fe01ec086e061329abd7f2b58bbc431bee0662f587d9b5ded161a"
+      "sha256": "f6f2e53e7bc53cf9e6661f2d06210bafc61d51b0e1d9ea2c30603153231e6f90"
+    },
+    "artifacts/tables/event_study_reference_events.parquet": {
+      "bytes": 3710,
+      "group": "tables",
+      "sha256": "e362da802c63905740f1baeccf739f8db916f8bc4f1cd0aa63c503d80ef7e459"
+    },
+    "artifacts/tables/event_study_reference_paths.parquet": {
+      "bytes": 10318,
+      "group": "tables",
+      "sha256": "7c6e39f1d76422cb0076e3a00f24538923f1cc604381fba06a20e7c1fe08cab5"
     },
     "artifacts/tables/exact_date_sensitivity.parquet": {
       "bytes": 4285,
@@ -659,11 +669,26 @@
       "bytes": 239876,
       "group": "figures",
       "sha256": "b1feaa178949fd2a93981c09fc7215e07e216b4afd0ae5b7a049c7986575639b"
+    },
+    "docs/figures/fig_r7_event_study_reference.png": {
+      "bytes": 232577,
+      "group": "figures",
+      "sha256": "4d2aa5bdda8114f154347f3f5a7af9776eb612d715f8ed0847ca9edd95936d74"
+    },
+    "docs/figures/fig_r7_km_net_recovery.png": {
+      "bytes": 132943,
+      "group": "figures",
+      "sha256": "19530808fe6c487e96d0e691093ab6bf2d73b017820c1ac89d68f3581db72b0d"
+    },
+    "docs/figures/fig_r7_recovery_calibration.png": {
+      "bytes": 189986,
+      "group": "figures",
+      "sha256": "f4b865ba2bf35da9a731326c2407a04d45d0ef5b01393787fc3639dda0267bb2"
     }
   },
-  "commit": "aeeadf5e9a54397f8ef49b56640b1eec8e2a4a9d",
-  "commit_short": "aeeadf5",
-  "generated_utc": "2026-12-31T08:52:40Z",
-  "n_artifacts": 132,
-  "working_tree_clean": true
+  "commit": "b9efda481eeb6d54ba25ffee9845368d9a07d835",
+  "commit_short": "b9efda4",
+  "generated_utc": "2026-12-31T09:08:41Z",
+  "n_artifacts": 137,
+  "working_tree_clean": false
 }

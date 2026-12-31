@@ -1,0 +1,19 @@
+{
+  "script": "scripts/placebo_randomization_test.py::_reference_analysis",
+  "random_state": 42,
+  "B": 5000,
+  "k_max": 20,
+  "min_pool": 10,
+  "eligibility": "An event enters the reference set only if its own cumulative abnormal path is finite at every k up to 20 and at least 10 of its candidate sessions have a path finite to the same k. The set is then fixed across every k and every draw, so observed and placebo statistics are averages over identical event IDs.",
+  "difference_from_descriptive": "The descriptive table averages with nanmean over 74 return and 66 volume events, so its contributing set can vary with k. It also reads the observed value from event_study_caar.parquet, while the reference analysis recomputes it with the placebo estimator. The two are not interchangeable.",
+  "n_reference_return": 74,
+  "n_reference_volume": 61,
+  "labelled_turnover_comparison": {
+    "checked": true,
+    "n_reference": 61,
+    "n_labelled_turnover": 61,
+    "identical": true,
+    "in_reference_only": [],
+    "in_labelled_only": []
+  }
+}

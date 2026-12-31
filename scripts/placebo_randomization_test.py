@@ -23,7 +23,18 @@ For each of B = 5 000 replications:
         (c) last resort: any unblocked session.
       --strict disables all fallbacks and raises if any pool would be empty.
   2.  Compute the CAAR (returns, market model, 74 events) and CAAV (log-volume,
-      mean-adjusted, 66 events with valid log_volume) for horizons 1, 5, 10, 20.
+      mean-adjusted, 61 events with a usable log_volume at the event session) for
+      horizons 1, 5, 10, 20.
+
+Descriptive vs reference
+------------------------
+The table above is descriptive. Its observed value is read from
+event_study_caar.parquet, whose turnover series pools 66 events, while the placebo
+distribution is built from the 61 events this script can price -- so for turnover the
+observed statistic and its reference distribution do not cover the same events. The
+columns observed_n_events and event_sets_match record that, and _reference_analysis
+provides the matched version: one event set, fixed across every k from 1 to 20, with
+the observed value recomputed using the placebo estimator.
 
 The two-sided rank-based randomization p-value is
       p = rank(|CAAR_observed| in {|CAAR_b|, |CAAR_observed|}) / (1 + B)
@@ -36,6 +47,11 @@ Outputs
   artifacts/tables/event_study_randomization.parquet
       One row per (series, horizon) with observed, placebo mean/SD, p_rand, CI95.
   artifacts/tables/event_study_randomization.provenance.json
+  artifacts/tables/event_study_reference_events.parquet
+      series, event_id, event_date for every event in the matched reference set.
+  artifacts/tables/event_study_reference_paths.parquet
+      series, k=1..20, n_events, observed, placebo mean/SD/p025/p975, p_randomization.
+  artifacts/tables/event_study_reference_paths.provenance.json
 """
 
 from __future__ import annotations
@@ -62,6 +78,8 @@ B = 5_000
 HORIZONS = (1, 5, 10, 20)
 VOL_WINDOW = 20       # sessions of pre-event realised vol used for pool filter
 VOL_RATIO = 3.0       # pool candidates must be within this factor of real vol
+MIN_POOL = 10         # smallest pool strict mode will accept
+REFERENCE_K_MAX = 20  # the reference analysis keeps every k, not only HORIZONS
 
 
 def _realised_vol(returns: np.ndarray, pos: int) -> float:
@@ -137,6 +155,12 @@ def _candidate_pools(market_dates, real_positions, returns, strict: bool = False
                                        "vol_ok_count": int(vol_ok.sum())})
 
         pool = candidate_positions[ok]
+        if strict and 0 < len(pool) < MIN_POOL:
+            raise ValueError(
+                f"Event {i}: only {len(pool)} same-month different-year candidate(s); "
+                f"strict mode requires at least {MIN_POOL}. "
+                "Run without --strict to allow fallback."
+            )
         if len(pool) == 0:
             if strict:
                 raise ValueError(
@@ -201,18 +225,102 @@ def _cum_ar_for_session(market, pos, horizon_max, model="market"):
 
 
 def _event_positions(market_dates, event_dates, log_volume=None):
-    """Map event dates to market session positions. If log_volume provided,
-    also return a boolean mask of events with valid log_volume at that position."""
+    """Map event dates to market session positions.
+
+    Returns (positions, event_ids, has_volume). event_ids are positional indices into
+    dataset.parquet, the identifier the rest of the repository uses; an event with no
+    usable session is dropped, so positions must not be indexed by dataset row.
+    """
     positions = []
+    event_ids = []
     has_volume = []
-    for d in pd.to_datetime(event_dates):
+    for event_id, d in enumerate(pd.to_datetime(event_dates)):
         cands = np.flatnonzero(market_dates >= np.datetime64(d))
         if len(cands) and cands[0] > 0:
             pos = int(cands[0])
             positions.append(pos)
+            event_ids.append(event_id)
             if log_volume is not None:
                 has_volume.append(np.isfinite(log_volume[pos]))
-    return np.array(positions), np.array(has_volume, dtype=bool) if log_volume is not None else None
+    return (np.array(positions), np.array(event_ids, dtype=int),
+            np.array(has_volume, dtype=bool) if log_volume is not None else None)
+
+
+def _reference_analysis(series, daily, positions, event_ids, event_dates, pools, cache,
+                        model, rng, n_draws, strict, horizon_max=REFERENCE_K_MAX):
+    """Matched-date reference analysis: one fixed event set, every k from 1 to 20.
+
+    The descriptive statistic above averages with nanmean, so the events contributing
+    to it can differ between horizons, and between the observed value and a placebo
+    draw. That makes a horizon-to-horizon comparison ambiguous. Here an event enters
+    only if its own path and at least MIN_POOL candidate paths are finite all the way
+    to horizon_max, and the resulting set is then held fixed across every k and every
+    draw. The observed value is recomputed with the same estimator as the placebos
+    rather than read from event_study_caar.parquet, so the two are comparable.
+    """
+    obs_paths = np.vstack([_cum_ar_for_session(daily, int(pos), horizon_max, model=model)
+                           for pos in positions])
+    obs_finite = np.isfinite(obs_paths).all(axis=1)
+
+    pool_arrays = []
+    pool_finite = []
+    for i, pool in enumerate(pools):
+        paths = np.vstack([cache[pos] for pos in pool])
+        kept = paths[np.isfinite(paths).all(axis=1)]
+        if len(kept) < MIN_POOL:
+            if strict:
+                raise ValueError(
+                    f"{series} event {event_ids[i]}: only {len(kept)} candidate path(s) "
+                    f"finite to k={horizon_max}; strict mode requires {MIN_POOL}.")
+            pool_arrays.append(None)
+            pool_finite.append(False)
+        else:
+            pool_arrays.append(kept)
+            pool_finite.append(True)
+
+    eligible = obs_finite & np.array(pool_finite, dtype=bool)
+    chosen = np.flatnonzero(eligible)
+    if len(chosen) == 0:
+        raise ValueError(f"{series}: no event survives the reference eligibility rule")
+    arrays = [pool_arrays[i] for i in chosen]
+    n_ref = len(chosen)
+    print(f"{series} reference set: {n_ref} of {len(positions)} events "
+          f"({int((~obs_finite).sum())} dropped for a truncated own path, "
+          f"{int((obs_finite & ~np.array(pool_finite)).sum())} for a thin pool)")
+
+    observed = obs_paths[chosen].mean(axis=0)
+    sizes = np.array([len(a) for a in arrays])
+    idx = rng.integers(0, sizes, size=(n_draws, n_ref))
+    total = np.zeros((n_draws, horizon_max))
+    for j, arr in enumerate(arrays):
+        total += arr[idx[:, j]]
+    draws = total / n_ref
+
+    events = pd.DataFrame({
+        "series": series,
+        "event_id": event_ids[chosen],
+        "event_date": pd.to_datetime(event_dates)[chosen],
+    })
+
+    rows = []
+    for k in range(1, horizon_max + 1):
+        dist = draws[:, k - 1]
+        obs_k = float(observed[k - 1])
+        n_as_extreme = int(np.sum(np.abs(dist) >= abs(obs_k)))
+        rows.append({
+            "series": series,
+            "k": k,
+            "n_events": n_ref,
+            "observed": obs_k,
+            "placebo_mean": float(dist.mean()),
+            "placebo_sd": float(dist.std(ddof=1)),
+            "placebo_p025": float(np.percentile(dist, 2.5)),
+            "placebo_p975": float(np.percentile(dist, 97.5)),
+            "n_placebo_as_extreme": n_as_extreme,
+            "p_randomization": float((1 + n_as_extreme) / (1 + n_draws)),
+            "B": n_draws,
+        })
+    return events, pd.DataFrame(rows)
 
 
 def main():
@@ -231,9 +339,11 @@ def main():
     log_volume = daily["log_volume"].to_numpy(float)
 
     # Return events: all 74 with a valid market position
-    real_positions, has_volume = _event_positions(market_dates, dataset["event_date"], log_volume)
+    real_positions, real_event_ids, has_volume = _event_positions(
+        market_dates, dataset["event_date"], log_volume)
     # Volume events: 66 with valid log_volume at the event session
     vol_positions = real_positions[has_volume]
+    vol_event_ids = real_event_ids[has_volume]
     n_events_ret = len(real_positions)
     n_events_vol = len(vol_positions)
     print(f"Real events: {n_events_ret} (returns), {n_events_vol} (volume, valid log_volume)")
@@ -265,12 +375,14 @@ def main():
     # Observed CAAR / CAAV from the saved artifact
     obs_df = pd.read_parquet(artifact_file("event_study_caar.parquet"))
     observed = {}
+    observed_n = {}
     for series, col in (("return", "caar"), ("volume", "caar")):
         sub = obs_df[obs_df["series"] == ("return" if series == "return" else "volume")]
         for h in HORIZONS:
             row = sub[sub["event_time"] == h]
             if len(row):
                 observed[(series, h)] = float(row.iloc[0][col])
+                observed_n[(series, h)] = int(row.iloc[0]["n_events"])
 
     # Randomization draws
     rng = np.random.default_rng(RANDOM_STATE)
@@ -321,6 +433,11 @@ def main():
                 "p_randomization": p_rand,
                 "B": n_draws,
                 "n_relaxed_pools": len(relax_ret) if series == "return" else len(relax_vol),
+                # The observed value comes from event_study_caar.parquet, the placebo
+                # distribution from this script's own event set. For turnover the two
+                # differ, which is why the reference analysis below exists.
+                "observed_n_events": observed_n.get((series, h), np.nan),
+                "event_sets_match": observed_n.get((series, h)) == n_events_by_series[series],
             })
             print(f"{series} h={h:2d}: observed={obs_val:+.5f}  "
                   f"placebo mean={np.nanmean(dist):+.5f} sd={np.nanstd(dist):.5f}  "
@@ -366,6 +483,82 @@ def main():
     prov_path.write_text(json.dumps(provenance, indent=2))
     print(f"Wrote event_study_randomization.parquet ({len(result)} rows)")
     print("Wrote event_study_randomization.provenance.json")
+
+    # --- RC-05: matched-date reference analysis on one fixed event set per series ---
+    ref_rng = np.random.default_rng(RANDOM_STATE)
+    event_dates_all = pd.to_datetime(dataset["event_date"]).to_numpy()
+    ref_events, ref_paths = [], []
+    for series, positions, ids, pools, cache, model in (
+        ("return", real_positions, real_event_ids, pools_ret, cum_ret_cache, "market"),
+        ("volume", vol_positions, vol_event_ids, pools_vol, cum_vol_cache, "mean"),
+    ):
+        ev, pa = _reference_analysis(
+            series, daily, positions, ids, event_dates_all[ids], pools, cache,
+            model, ref_rng, n_draws, args.strict)
+        ref_events.append(ev)
+        ref_paths.append(pa)
+    ref_events = pd.concat(ref_events, ignore_index=True)
+    ref_paths = pd.concat(ref_paths, ignore_index=True)
+
+    save_frame(ref_events, "event_study_reference_events",
+               "Event IDs entering the matched-date reference analysis, per series. An "
+               "event enters only if its own cumulative path and at least "
+               f"{MIN_POOL} candidate paths are finite to k={REFERENCE_K_MAX}.")
+    save_frame(ref_paths, "event_study_reference_paths",
+               "Matched-date reference paths, k=1..%d. Observed and placebo statistics "
+               "use one fixed event set at every k, recomputed with the same estimator."
+               % REFERENCE_K_MAX)
+
+    # Whether the volume reference set is the labelled-turnover set is a question the
+    # specification asks to answer from the data, not to assume.
+    ref_vol_ids = set(ref_events.loc[ref_events["series"] == "volume", "event_id"])
+    label_col = "Y2_5D_Forward_AbnormalVolume_LogRatio"
+    comparison = {"checked": False}
+    if label_col in dataset.columns:
+        labelled = set(np.flatnonzero(dataset[label_col].notna().to_numpy()).tolist())
+        comparison = {
+            "checked": True,
+            "n_reference": len(ref_vol_ids),
+            "n_labelled_turnover": len(labelled),
+            "identical": ref_vol_ids == labelled,
+            "in_reference_only": sorted(ref_vol_ids - labelled),
+            "in_labelled_only": sorted(labelled - ref_vol_ids),
+        }
+        verdict = "identical" if comparison["identical"] else "NOT identical"
+        print(f"Turnover reference set ({len(ref_vol_ids)}) vs labelled-turnover set "
+              f"({len(labelled)}): {verdict}")
+        if not comparison["identical"]:
+            print(f"  reference only: {comparison['in_reference_only']}")
+            print(f"  labelled only:  {comparison['in_labelled_only']}")
+
+    ref_prov = {
+        "script": "scripts/placebo_randomization_test.py::_reference_analysis",
+        "random_state": RANDOM_STATE,
+        "B": n_draws,
+        "k_max": REFERENCE_K_MAX,
+        "min_pool": MIN_POOL,
+        "eligibility": (
+            "An event enters the reference set only if its own cumulative abnormal path "
+            f"is finite at every k up to {REFERENCE_K_MAX} and at least {MIN_POOL} of its "
+            "candidate sessions have a path finite to the same k. The set is then fixed "
+            "across every k and every draw, so observed and placebo statistics are "
+            "averages over identical event IDs."
+        ),
+        "difference_from_descriptive": (
+            "The descriptive table averages with nanmean over 74 return and 66 volume "
+            "events, so its contributing set can vary with k. It also reads the observed "
+            "value from event_study_caar.parquet, while the reference analysis recomputes "
+            "it with the placebo estimator. The two are not interchangeable."
+        ),
+        "n_reference_return": int((ref_events["series"] == "return").sum()),
+        "n_reference_volume": int(len(ref_vol_ids)),
+        "labelled_turnover_comparison": comparison,
+    }
+    (ROOT / "artifacts" / "tables"
+     / "event_study_reference_paths.provenance.json").write_text(
+        json.dumps(ref_prov, indent=2, default=str))
+    print(f"Wrote event_study_reference_events.parquet ({len(ref_events)} rows)")
+    print(f"Wrote event_study_reference_paths.parquet ({len(ref_paths)} rows)")
 
 
 if __name__ == "__main__":
