@@ -50,6 +50,7 @@ def _git(*args: str) -> str:
 
 
 def main(pdf_args: list[str]) -> None:
+    out = artifact_file("r7_output_hashes.json")
     entries: dict[str, dict] = {}
     for group, (folder, patterns) in GROUPS.items():
         if not folder.exists():
@@ -59,6 +60,10 @@ def main(pdf_args: list[str]) -> None:
             # Provenance sidecars record a retrieval time, so they differ between
             # otherwise identical runs and would make every manifest look changed.
             if path.name.endswith(".provenance.json"):
+                continue
+            # The manifest cannot hash itself: any hash recorded here is taken before
+            # the file is written, so the entry could never verify.
+            if path == out:
                 continue
             entries[str(path.relative_to(ROOT)).replace("\\", "/")] = {
                 "group": group, "sha256": sha256(path), "bytes": path.stat().st_size}
@@ -82,7 +87,6 @@ def main(pdf_args: list[str]) -> None:
         "n_artifacts": len(entries),
         "artifacts": entries,
     }
-    out = artifact_file("r7_output_hashes.json")
     out.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
     by_group: dict[str, int] = {}

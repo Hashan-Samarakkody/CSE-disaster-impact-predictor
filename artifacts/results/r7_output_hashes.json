@@ -30,11 +30,6 @@
       "group": "results",
       "sha256": "44a338a74f00cf996f02c82f0e9f1a1576e947e00a5185f7f40144b701ba188b"
     },
-    "artifacts/results/r7_output_hashes.json": {
-      "bytes": 26609,
-      "group": "results",
-      "sha256": "a5c887d711cb87bf6ffe925bde3cdf5e4aefb32e858406cb1794622ea8adada6"
-    },
     "artifacts/results/train_fit_r2.json": {
       "bytes": 234,
       "group": "results",
@@ -666,9 +661,9 @@
       "sha256": "b1feaa178949fd2a93981c09fc7215e07e216b4afd0ae5b7a049c7986575639b"
     }
   },
-  "commit": "310d715e7877eef9177da170864e2c350f39098e",
-  "commit_short": "310d715",
-  "generated_utc": "2026-12-31T05:19:52Z",
-  "n_artifacts": 133,
+  "commit": "dfac5df0896e6ab38b331172e40bd43333a57bcc",
+  "commit_short": "dfac5df",
+  "generated_utc": "2026-12-31T08:50:20Z",
+  "n_artifacts": 132,
   "working_tree_clean": false
 }
