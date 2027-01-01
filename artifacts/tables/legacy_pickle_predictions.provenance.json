@@ -1,0 +1,11 @@
+{
+  "script": "tools/extract_legacy_predictions.py",
+  "source": "artifacts/models/results_regression.pkl",
+  "sklearn_version_used_to_read": "1.5.2",
+  "targets": [
+    "Y2_5D_Forward_AbnormalVolume_LogRatio",
+    "Y1_ASPI_5D_Forward_LogReturn_Pct"
+  ],
+  "n_rows": 794,
+  "note": "A one-off extraction of y_true/y_pred/fold arrays from the legacy pickle, run in .venv-extract under the scikit-learn version that wrote it. No estimator was asked to predict; no pickle is read anywhere in the pipeline. A narrow, recorded waiver of R7, decided by the project owner, taken because the Y2 models cannot be refitted from this repository."
+}

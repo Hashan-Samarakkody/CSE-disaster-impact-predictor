@@ -136,16 +136,37 @@ against an environment now running 1.9.1, and R7 forbids unpickling them.
 
 These are recorded because a manifest that only lists successes is not a manifest.
 
-1. **The canonical ledger does not cover Y2.** `prediction_ledger.parquet` carries the
-   five Y1 horizons and Y3, not `Y2_5D_Forward_AbnormalVolume_LogRatio`. The 18
-   abnormal-turnover ΔRMSE values exist only in `verdict_table.parquet`, with per-event
-   predictions only in `results_regression.pkl`. They are therefore not reconcilable
-   against the single authoritative export. `verify_r7_numbers` reports this by name on
-   every run.
+1. **Y2 is ledger-backed, by a one-off extraction rather than a refit.** The ledger now
+   carries all seven targets, and all 18 abnormal-turnover ΔRMSE values reconcile against
+   `verdict_table.parquet` at max |diff| 0.000e+00, checked on every run by
+   `verify_r7_numbers` and by `tests/test_y2_ledger_r8.py`.
 
-2. **Two pickles remain in the dependency graph.** `results_regression.pkl` and
-   `splits.pkl` were written under scikit-learn 1.5.2. `freeze_baseline.py` and
-   `tests/test_volume_target_frozen.py` read them. No R8 code loads a pickle.
+   How this was closed matters. The Y2 models cannot be refitted from this repository:
+   no Y2 driver script survives, the recorded hyperparameters cover only the three-model
+   Y1 grid, and no per-event Y2 predictions existed outside `results_regression.pkl`. A
+   rebuild would have had to guess the lost configuration and would have produced numbers
+   disagreeing with the published ones. So `tools/extract_legacy_predictions.py` lifted
+   the stored arrays out once, in `.venv-extract` under the scikit-learn 1.5.2 that wrote
+   them, into `legacy_pickle_predictions.parquet`. No estimator was asked to predict.
+
+   This is a **narrow, recorded waiver of R7**, decided by the project owner. Its scope
+   is one script outside the pipeline, run once.
+
+   One structural exception is declared rather than smoothed over: `stacked` scores 24 of
+   the 34 held-out Y2 events, because the meta-learner needs a preceding fold to train
+   on. Its comparisons use the 24 events it shares with its benchmark, and a test asserts
+   its event set is a strict subset — never an event no other model scored.
+
+2. **No pipeline stage reads a pickle.** `verify_reported_numbers.py`, a pipeline stage,
+   previously unpickled `results_regression.pkl` at import, under 1.9.1 against a 1.5.2
+   file. A test added for Y2 caught it. It now reads `legacy_pickle_predictions.parquet`,
+   and its hard-coded absolute repository path is gone. All 30 checks still pass with
+   every number unchanged. `tests/test_y2_ledger_r8.py` fails if any stage reads a pickle
+   again.
+
+   `splits.pkl` and `results_regression.pkl` remain on disk, hashed in
+   `r7_input_hashes.json` and read only by `freeze_baseline.py` and
+   `tests/test_volume_target_frozen.py`, neither of which is a pipeline stage.
 
 3. **`freeze_baseline.py` was not rerun.** It unpickles the two files above, and
    regenerating a frozen guard from objects built under a different library version

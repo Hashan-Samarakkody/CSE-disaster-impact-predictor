@@ -1,5 +1,5 @@
 {
-  "ledger_rows": 18998,
+  "ledger_rows": 19362,
   "ledger_events": 40,
   "n_specifications_reconciled": 470,
   "max_abs_rmse_difference": 0.0,
@@ -9,9 +9,11 @@
     "Y1_ASPI_1D_Forward_LogReturn_Pct",
     "Y1_ASPI_20D_Forward_LogReturn_Pct",
     "Y1_ASPI_5D_Forward_LogReturn_Pct",
+    "Y2_5D_Forward_AbnormalVolume_LogRatio",
     "Y3_ASPI_Recovery_Time"
   ],
-  "targets_not_in_ledger": [
-    "Y2_5D_Forward_AbnormalVolume_LogRatio"
-  ]
+  "targets_not_in_ledger": [],
+  "y2_comparisons": 18,
+  "y2_max_abs_diff": 0.0,
+  "y2_mismatches": []
 }

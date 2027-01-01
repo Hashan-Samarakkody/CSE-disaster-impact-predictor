@@ -728,3 +728,50 @@ Decision recorded. `freeze_baseline.py` unpickles `results_regression.pkl` and
 R7 forbids loading them. `dataset.parquet` was never rebuilt, so the Y2 targets the guard
 pins are unchanged and `test_volume_target_frozen.py` passes unchanged. Regenerating a
 frozen guard from objects built under a different library version would defeat the guard.
+
+## R8 (A1, A7/RC-09): Y2 brought into the canonical ledger
+
+`prediction_ledger.parquet` now carries all seven targets. All 18 abnormal-turnover
+ΔRMSE values in `verdict_table.parquet` reconcile against it at **max |diff| 0.000e+00**,
+re-checked by `verify_r7_numbers` on every run and by `tests/test_y2_ledger_r8.py`.
+
+**Why it was not a refit.** The Y2 models cannot be rebuilt from this repository: no Y2
+driver script survives, `selected_hyperparameters.parquet` covers only the three-model Y1
+grid, and no per-event Y2 predictions existed outside `results_regression.pkl`. A rebuild
+would have guessed the lost configuration and produced numbers that disagree with the
+published ones — two conflicting sets for a quoted result, which is worse than the gap.
+
+`tools/extract_legacy_predictions.py` therefore lifts the stored arrays out once, in
+`.venv-extract` pinned to the scikit-learn 1.5.2 that wrote the file, into
+`legacy_pickle_predictions.parquet`. Only `y_true`, `y_pred` and fold labels cross over;
+no estimator is asked to predict. A **narrow, recorded waiver of R7**, decided by the
+project owner, scoped to one script outside the pipeline, run once.
+
+### Three defects found on the way
+
+**`stacked` fold labels were off by one.** The pickle stores `None` fold ids for the
+ensemble and stacked models, so extraction numbered them from zero — but `stacked` has no
+fold-0 predictions. Its label 0 was really fold 1. A mapping guard caught it on the first
+run: stored truth −0.72398 against dataset −0.07889. The ledger now identifies each
+block's true fold by matching stored truths against each fold's labelled outcomes, and
+prints which models were corrected. Only `stacked` was.
+
+**Two reconciliation filters pooled two targets.** `build_prediction_ledger` and
+`tests/test_ledger_reconciliation.py` both selected Y1 as "not Y3". Y2 shares horizon 5,
+`ex_post`, k=10 with Y1 grid specs, so once Y2 entered the ledger, four specs silently
+compared a mixture of two targets against the grid. Both now select `Y1_` explicitly.
+
+**A pipeline stage was reading a pickle.** `verify_reported_numbers.py` unpickled
+`results_regression.pkl` at import, under 1.9.1 against a 1.5.2 file, in breach of R7.
+A test written for Y2 caught it. It now reads the parquet, and its hard-coded
+`F:\CSE-disaster-impact-predictor` path is replaced by one derived from `__file__`. All
+30 checks pass with every number unchanged: best Y1 R² 0.0415, ensemble Y2 R² 0.3344,
+random forest 0.3030, fold sizes 10/10/10/4, fold R² −0.449 to +0.436.
+
+### Declared structural exception
+
+`stacked` scores 24 of the 34 held-out Y2 events, because the meta-learner needs a
+preceding fold to train on. `verify_r7_numbers` declares this in `STRUCTURAL_SUBSETS`
+with the reason, and requires the set to be a strict subset: fewer events is explicable,
+a different event is a defect. Every comparison is computed on the events the model and
+its benchmark share, so no pairing is manufactured.

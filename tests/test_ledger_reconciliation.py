@@ -12,7 +12,9 @@ def test_ledger_rmse_matches_grid():
     ledger = pd.read_parquet(artifact_file("prediction_ledger.parquet"))
     grid = pd.read_parquet(artifact_file("aspi_grid_metrics.parquet"))
 
-    y1 = ledger[ledger["target"] != "Y3_ASPI_Recovery_Time"]
+    # Y1 only. Y3 has no grid, and Y2 shares horizon 5 / ex_post / k=10 with Y1 grid
+    # specs, so "not Y3" would pool two different targets under one spec key.
+    y1 = ledger[ledger["target"].str.startswith("Y1_")]
     keys = ["horizon", "info_set", "k", "model"]
 
     mismatches = []

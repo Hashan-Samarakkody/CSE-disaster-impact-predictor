@@ -1,11 +1,10 @@
 """Cross-check every headline number quoted in the docs against the artifacts."""
 from pathlib import Path
-import pickle
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(r"F:\CSE-disaster-impact-predictor")
+ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "artifacts"
 
 fails, checks = [], 0
@@ -23,7 +22,23 @@ def flat(entry, key):
     return np.concatenate([np.asarray(a, float).ravel() for a in entry[key]])
 
 
-res = pickle.loads((ART / "models/results_regression.pkl").read_bytes())
+def pooled_r2(target: str, model: str) -> float:
+    g = legacy[(legacy.target == target) & (legacy.model == model)]
+    yt, yp = g.y_true.to_numpy(float), g.y_pred.to_numpy(float)
+    return float(1 - np.sum((yp - yt) ** 2) / np.sum((yt - yt.mean()) ** 2))
+
+
+def fold_arrays(target: str, model: str):
+    """Per-fold (y_true, y_pred) in chronological order."""
+    g = legacy[(legacy.target == target) & (legacy.model == model)]
+    return [(sub.sort_values("position_in_fold").y_true.to_numpy(float),
+             sub.sort_values("position_in_fold").y_pred.to_numpy(float))
+            for _, sub in g.groupby("fold")]
+
+
+# R7: no pickle. tools/extract_legacy_predictions.py lifted these arrays out once,
+# under the scikit-learn version that wrote them, into a plain parquet.
+legacy = pd.read_parquet(ART / "tables/legacy_pickle_predictions.parquet")
 verdict = pd.read_parquet(ART / "tables/verdict_table.parquet")
 grid_v = pd.read_parquet(ART / "tables/aspi_grid_verdicts.parquet")
 grid_e = pd.read_parquet(ART / "tables/aspi_grid_verdicts_exploratory.parquet")
@@ -67,13 +82,14 @@ check("470 configurations is quoted and correct",
 print("\n--- claims about Y1 and Y2 pooled metrics ---")
 T1 = "Y1_ASPI_5D_Forward_LogReturn_Pct"
 T2 = "Y2_5D_Forward_AbnormalVolume_LogRatio"
-best_y1 = max(res[m][T1]["pooled_r2"] for m in res if T1 in res[m])
+best_y1 = max(pooled_r2(T1, m)
+              for m in legacy.loc[legacy.target == T1, "model"].unique())
 check("best Y1 R2 is 0.042 as quoted", abs(best_y1 - 0.0415) < 5e-4 and "0.042" in alldocs,
       f"artifact {best_y1:.4f}")
 check("ensemble Y2 R2 is 0.334 as quoted",
-      abs(res["ensemble"][T2]["pooled_r2"] - 0.3344) < 5e-4 and "0.334" in alldocs)
+      abs(pooled_r2(T2, "ensemble") - 0.3344) < 5e-4 and "0.334" in alldocs)
 check("random forest Y2 R2 is 0.303 as quoted",
-      abs(res["random_forest"][T2]["pooled_r2"] - 0.3030) < 5e-4 and "0.303" in alldocs)
+      abs(pooled_r2(T2, "random_forest") - 0.3030) < 5e-4 and "0.303" in alldocs)
 rf = verdict[(verdict.model == "random_forest") & (verdict.baseline == "naive_zero")
              & (verdict.target == T2)].iloc[0]
 check("RF Y2 interval [0.037, 0.175] as quoted",
@@ -82,7 +98,7 @@ check("RF Y2 interval [0.037, 0.175] as quoted",
 check("RF Y2 Holm p is 0.024 as quoted",
       abs(rf.p_holm - 0.0238) < 5e-4 and "0.024" in alldocs, f"artifact {rf.p_holm:.4f}")
 check("Y2 held out points are 34 as quoted",
-      len(flat(res["ensemble"][T2], "y_true")) == 34 and "34 held" in alldocs)
+      len(legacy[(legacy.target == T2) & (legacy.model == "ensemble")]) == 34 and "34 held" in alldocs)
 
 print("\n--- claims about direction and classification ---")
 d10 = direction[(direction.horizon == 10) & (direction.model == "logistic")].iloc[0]
@@ -114,13 +130,12 @@ check("ex_post +0.0959 as quoted", abs(xp.delta_rmse - 0.0959) < 5e-4 and "+0.09
       f"artifact {xp.delta_rmse:.4f}")
 
 print("\n--- the 5.3 tables just added ---")
-ens = res["ensemble"][T2]
-per_fold = [len(np.asarray(a, float).ravel()) for a in ens["y_true"]]
+ens_folds = fold_arrays(T2, "ensemble")
+per_fold = [len(yt) for yt, _ in ens_folds]
 check("Y2 fold sizes are 10/10/10/4", per_fold == [10, 10, 10, 4], str(per_fold))
 check("fold sizes sum to 34", sum(per_fold) == 34)
 r2s = []
-for yt, yp in zip(ens["y_true"], ens["y_pred"]):
-    yt, yp = np.asarray(yt, float).ravel(), np.asarray(yp, float).ravel()
+for yt, yp in ens_folds:
     r2s.append(1 - np.sum((yp - yt) ** 2) / np.sum((yt - yt.mean()) ** 2))
 check("ensemble fold R2 range -0.449 to +0.436 as quoted",
       abs(min(r2s) + 0.4494) < 1e-3 and abs(max(r2s) - 0.4357) < 1e-2

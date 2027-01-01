@@ -26,14 +26,14 @@
       "sha256": "1a0c45eecb7de8ec912f9fe7660d28e0de85548fc4cde3080c31d4c2c0c5dc43"
     },
     "artifacts/results/r7_input_hashes.json": {
-      "bytes": 5950,
+      "bytes": 5951,
       "group": "results",
-      "sha256": "a437ea6fbb118ff9d7a1096d1c66fd2a046ba5438cfa3d541e45605d1aecc438"
+      "sha256": "7d332c658996477f76490599875cf1f4e4aae59242ca958e965d8a8e7c050af4"
     },
     "artifacts/results/r7_numbers.json": {
-      "bytes": 476,
+      "bytes": 549,
       "group": "results",
-      "sha256": "44a338a74f00cf996f02c82f0e9f1a1576e947e00a5185f7f40144b701ba188b"
+      "sha256": "928d5b14993aa08a07655a09eca34188fb0a84e1dab2740121b7799b06f25e27"
     },
     "artifacts/results/train_fit_r2.json": {
       "bytes": 234,
@@ -315,6 +315,11 @@
       "group": "tables",
       "sha256": "f46878b527db7ce33ca7f861105f00824ffff780016da58eb6748a5c9f984f7a"
     },
+    "artifacts/tables/legacy_pickle_predictions.parquet": {
+      "bytes": 11434,
+      "group": "tables",
+      "sha256": "4be8641da1095f3d508eaa354e552c51d458024ae5d92398026ddcf041528d0a"
+    },
     "artifacts/tables/macro.parquet": {
       "bytes": 5072,
       "group": "tables",
@@ -361,9 +366,9 @@
       "sha256": "e7e73d74b224efb59ed88d486764514538fe37502379a4a69c10733712c37bf4"
     },
     "artifacts/tables/prediction_ledger.parquet": {
-      "bytes": 192589,
+      "bytes": 196356,
       "group": "tables",
-      "sha256": "4a6b594a405d3e07558bd42edcd03a94585e9b4ef7ae5454e68b37b35e5b64aa"
+      "sha256": "80ba88bfed5b4a8c64514d876c3b9b2f7ed1ea261a62c27d6dfc675c1ac1a38d"
     },
     "artifacts/tables/r7_baseline_ledger_vs_grid.csv": {
       "bytes": 70554,
@@ -701,9 +706,9 @@
       "sha256": "f4b865ba2bf35da9a731326c2407a04d45d0ef5b01393787fc3639dda0267bb2"
     }
   },
-  "commit": "f285d4e22bcaffca8490088453d0f1595b6be7d0",
-  "commit_short": "f285d4e",
-  "generated_utc": "2027-01-01T03:08:32Z",
-  "n_artifacts": 140,
-  "working_tree_clean": true
+  "commit": "b20fc70d0201aa7b618d33498d20e73d359994e6",
+  "commit_short": "b20fc70",
+  "generated_utc": "2027-01-01T03:30:21Z",
+  "n_artifacts": 141,
+  "working_tree_clean": false
 }
