@@ -822,3 +822,37 @@ reliable path until someone with `make` confirms the targets.
 
 `tests/test_manuscript_build_r8.py` drives the resolver with synthetic documents, so the
 fail-closed guarantee is tested now rather than when the prose lands. 336 tests pass.
+
+## R8 (A3, A6/RP-02): paper figures from artifacts
+
+`scripts/make_paper_figures.py`, reading only `artifacts/`. Two figures at 600 dpi.
+
+**Fig. 1** puts the turnover samples side by side rather than averaging them: the
+matched-date reference path (n = 61) solid with its placebo band, the descriptive path
+(n = 66) dashed and labelled descriptive. A reader can see they are two samples, which
+is what A3 asked for.
+
+**Fig. 4** is net recovery on the 51-event landmark cohort with the Aalen–Johansen
+incidence beside it and numbers at risk under the axis. The at-risk row is the point: by
+session 60 almost nobody is still observed, and the flat right-hand tail reads as a
+result without it.
+
+**The font is enforced, not preferred.** If Times New Roman is absent the script exits
+instead of falling back. LibreOffice silently substituting Liberation Serif is how the
+submitted PDF ended up in the wrong face; a silent fallback here would repeat it in the
+figures. Times New Roman is present on this machine, so both figures are compliant.
+
+## R8 (C1, C6/RC-11, A3/RC-05): thesis tables
+
+`manuscript/build/tables.py`. `realized` is the thesis form of the paper's Table III and
+**imports the same generator** rather than repeating it — two documents reporting one
+study from one function is what stops them drifting, which is what A1 is about. A test
+asserts the paper's and thesis's decision tables are identical frames.
+
+`survival_all` carries the C1/C6 header fix: "Recoveries" and "Harrell C" overran their
+columns, so they are abbreviated to "Rec." and "C" with the expansion in the table note.
+Abbreviation with a note beats a truncated header, which is unreadable, or a wider
+column, which breaks the page.
+
+`build/turnover_breakdown.py` is still absent. The specification names the file but not
+its contents, and it was not invented.

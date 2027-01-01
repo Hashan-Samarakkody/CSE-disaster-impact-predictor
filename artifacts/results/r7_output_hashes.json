@@ -26,9 +26,9 @@
       "sha256": "1a0c45eecb7de8ec912f9fe7660d28e0de85548fc4cde3080c31d4c2c0c5dc43"
     },
     "artifacts/results/r7_input_hashes.json": {
-      "bytes": 5950,
+      "bytes": 5951,
       "group": "results",
-      "sha256": "449963b2267d2c665b043f19b9fb59a143b3c57f79f545e719cacdfa458600e2"
+      "sha256": "8681a13a42abfa035d223d0af2163054849a1601f7142ba7c75353c5c927f6b3"
     },
     "artifacts/results/r7_numbers.json": {
       "bytes": 549,
@@ -510,6 +510,21 @@
       "group": "tables",
       "sha256": "3f230ae3331a0fa3344cc94e838239212e2c06de8616e9465ba808d8812ec81d"
     },
+    "artifacts/tables/thesis_table_hypotheses.parquet": {
+      "bytes": 3421,
+      "group": "tables",
+      "sha256": "91db7bb493fc7d678a9c04357f1da615568ff5f322fde44947d6a42d71ebb4b6"
+    },
+    "artifacts/tables/thesis_table_realized.parquet": {
+      "bytes": 6164,
+      "group": "tables",
+      "sha256": "55077c01ee03d2919891f34a859dc3c437845651859411b9ae48d06864fb7485"
+    },
+    "artifacts/tables/thesis_table_survival_all.parquet": {
+      "bytes": 5603,
+      "group": "tables",
+      "sha256": "2f65cb862b8ae08b8f15724562707bbf6253712e52900c69d73367217419496d"
+    },
     "artifacts/tables/turnover_by_hazard.parquet": {
       "bytes": 5099,
       "group": "tables",
@@ -715,6 +730,16 @@
       "group": "figures",
       "sha256": "b1feaa178949fd2a93981c09fc7215e07e216b4afd0ae5b7a049c7986575639b"
     },
+    "docs/figures/fig_paper_01_event_time.png": {
+      "bytes": 328495,
+      "group": "figures",
+      "sha256": "d603a703c00459b7ee223ef09254f9fc40f3fc6772e84ada7ffd8c2b57d57b2f"
+    },
+    "docs/figures/fig_paper_04_net_recovery.png": {
+      "bytes": 150162,
+      "group": "figures",
+      "sha256": "fd9934d69e2cec8ae2a8d786c66e6e6b03222e4c9e08d81dd9f11b22da0ba119"
+    },
     "docs/figures/fig_r7_event_study_reference.png": {
       "bytes": 232577,
       "group": "figures",
@@ -731,9 +756,9 @@
       "sha256": "f4b865ba2bf35da9a731326c2407a04d45d0ef5b01393787fc3639dda0267bb2"
     }
   },
-  "commit": "1439fac51daf857160eb3aca901863dd1fa727d3",
-  "commit_short": "1439fac",
-  "generated_utc": "2027-01-01T05:33:37Z",
-  "n_artifacts": 146,
-  "working_tree_clean": true
+  "commit": "bfb49807d9472015ade70d40a0d3f08b96ab5cab",
+  "commit_short": "bfb4980",
+  "generated_utc": "2027-01-01T05:39:43Z",
+  "n_artifacts": 151,
+  "working_tree_clean": false
 }

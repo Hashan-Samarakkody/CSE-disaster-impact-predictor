@@ -1,7 +1,7 @@
 {
-  "commit": "f2dd4bc4e55278fe09e1efd149a9ce53acce496f",
-  "commit_short": "f2dd4bc",
-  "generated_utc": "2027-01-01T05:33:35Z",
+  "commit": "bfb49807d9472015ade70d40a0d3f08b96ab5cab",
+  "commit_short": "bfb4980",
+  "generated_utc": "2027-01-01T05:39:41Z",
   "inputs": {
     "artifacts/models/final_classifiers.pkl": {
       "bytes": 771751,
@@ -123,5 +123,5 @@
   "n_inputs": 19,
   "n_model_pickles": 10,
   "specification_note": "The change specification refers to 11 hashes. The membership rule -- read by the release pipeline, written by no pipeline stage -- yields 9 data inputs and 10 model pickles. aspi_grid_metrics and prediction_ledger are excluded despite looking like inputs, because run_aspi_return_grid and build_prediction_ledger write them.",
-  "working_tree_clean": true
+  "working_tree_clean": false
 }

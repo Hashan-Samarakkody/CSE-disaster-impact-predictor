@@ -96,3 +96,61 @@ def test_number_formatting_conventions():
     assert format_number(74) == "74"
     assert format_number([-0.074, 0.309]) == "[-0.074, 0.309]"
     assert format_number(0.041479) == "0.04148"
+
+
+# --- generated tables (RC-05, RC-11, RP-03) -----------------------------------
+
+def _table(name: str):
+    import pandas as pd
+    path = ROOT / "artifacts" / "tables" / f"{name}.parquet"
+    if not path.exists():
+        pytest.skip(f"run the table generators first ({name} missing)")
+    return pd.read_parquet(path)
+
+
+def test_realized_has_four_rows_two_samples_per_series():
+    """A3: the 66-event and 61-event turnover statistics never share a row."""
+    table = _table("thesis_table_realized")
+    assert len(table) == 4
+    assert set(table["Sample"]) == {"descriptive", "matched reference"}
+    turnover = table[table["Series"] == "Turnover"].set_index("Sample")
+    assert int(turnover.loc["descriptive", "n"]) == 66
+    assert int(turnover.loc["matched reference", "n"]) == 61
+
+
+def test_a_statistic_that_does_not_apply_is_marked_not_blank():
+    table = _table("thesis_table_realized")
+    reference = table[table["Sample"] == "matched reference"]
+    assert (reference["Corrado p"] == "n/a").all()
+    descriptive = table[table["Sample"] == "descriptive"]
+    assert (descriptive["Randomization p"] == "n/a").all()
+
+
+def test_no_row_mixes_event_sets_within_a_series():
+    """Each row carries exactly one n, and the two samples differ where they should."""
+    table = _table("thesis_table_realized")
+    for series, group in table.groupby("Series"):
+        assert group["n"].nunique() == (2 if series == "Turnover" else 1)
+
+
+def test_survival_headers_are_abbreviated_with_an_expansion():
+    """C1/C6: the overrunning headers are abbreviated, not truncated."""
+    table = _table("thesis_table_survival_all")
+    assert "Rec." in table.columns and "C" in table.columns
+    assert "Recoveries" not in table.columns
+    from manuscript.build.tables import HEADER_NOTE
+    for abbreviation in ("Rec.", "C =", "IBS"):
+        assert abbreviation in HEADER_NOTE
+
+
+def test_recovery_table_excludes_aalen_johansen():
+    """RC-07 moved it out of the scored set; it must not come back in a table."""
+    table = _table("paper_table_vi_recovery")
+    assert not table["Model"].str.contains("aalen", case=False).any()
+
+
+def test_paper_and_thesis_share_one_decision_table():
+    paper = _table("paper_table_vii_decisions")
+    thesis = _table("thesis_table_hypotheses")
+    import pandas.testing as pdt
+    pdt.assert_frame_equal(paper, thesis)

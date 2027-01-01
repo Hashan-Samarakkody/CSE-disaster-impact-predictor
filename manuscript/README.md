@@ -16,6 +16,7 @@ one canonical source.
 | `numbers.json` | 96 keyed numbers, written by `scripts/build_manuscript_numbers.py`. Keys are `artifact.column` | RC-02, RP-01 |
 | `build/build.py` | Resolves `{N:key}`, `{T:name}`, `{F:name}`; checks numbering and references | RC-11, RP-01 |
 | `paper/tables_paper.py` | Generates paper Tables II, III, IV, VI, VII from artifacts | RP-03 |
+| `build/tables.py` | Thesis tables: `realized` (four rows), `survival_all` (fitted headers), `hypotheses` | RC-05, RC-11 |
 | `Makefile` | `thesis`, `paper`, `paper-blind`, `check` targets | RC-02, RP-05 |
 
 ## What is missing, and what it blocks
@@ -23,7 +24,7 @@ one canonical source.
 | Missing | Blocks |
 |---|---|
 | `thesis/00_front.md` … `13_back.md` | RC-02, and every Section 4 wording item |
-| `build/tables.py`, `build/turnover_breakdown.py` | RC-05's four-row `realized`, RC-11 headers |
+| `build/turnover_breakdown.py` | whatever the thesis used it for; the spec names the file but not its contents, so it was not invented |
 | `assets/`, `references.json` | the thesis build |
 | `paper/content.py`, `paper/build_paper.py` | RP-01, RP-06 |
 | IEEE template | RP-02, RP-05 |
