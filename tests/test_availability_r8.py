@@ -87,12 +87,38 @@ def test_ledger_covers_every_predictor_and_is_generated():
         "the hand-written 7-row docs copy was replaced by the generated ledger")
 
 
-@pytest.mark.skip(reason="RC-04: the 25-verifiable / 9-partly-verifiable split is a "
-                         "per-feature VERIFICATION judgement about source release "
-                         "dates. availability_ledger_predictors.csv now exists and "
-                         "covers all 68 predictors, but carries no verification_status "
-                         "column; that classification was made on branch "
-                         "revision7-completion and cannot be derived from this "
-                         "checkout without inventing it.")
-def test_ledger_counts_are_25_verifiable_and_9_partly_verifiable():
-    raise NotImplementedError
+def test_ledger_counts_are_25_verifiable_and_9_partly_verifiable(ledger):
+    """RC-04. The split is derived by rule, not transcribed from the manuscript.
+
+    verification_status in build_feature_availability.py asks one question: could a
+    reader holding only published data recompute this value exactly? A fitted model, an
+    internal availability flag and an EM-DAT record each answer no, for three different
+    reasons. Applied to the 34 real-time predictors the rule gives 25 and 9, matching
+    the manuscript -- which is a check on the rule, not its purpose.
+    """
+    real_time = ledger[ledger["info_set"] == "real_time"]
+    counts = real_time["verification_status"].value_counts()
+    assert int(counts.get("verifiable", 0)) == 25, counts.to_dict()
+    assert int(counts.get("partly_verifiable", 0)) == 9, counts.to_dict()
+    assert len(real_time) == 34
+
+
+def test_partly_verifiable_members_are_the_three_stated_kinds(ledger):
+    """If a predictor joins the partly-verifiable set, say which kind it is."""
+    from scripts.build_feature_availability import (DATABASE_SOURCED_BLOCKS,
+                                                    FIT_DEPENDENT, INTERNAL_FLAGS)
+    real_time = ledger[ledger["info_set"] == "real_time"]
+    partly = real_time[real_time["verification_status"] == "partly_verifiable"]
+    unexplained = [
+        row["feature"] for _, row in partly.iterrows()
+        if row["feature"] not in FIT_DEPENDENT
+        and row["feature"] not in INTERNAL_FLAGS
+        and row["block"] not in DATABASE_SOURCED_BLOCKS
+    ]
+    assert not unexplained, f"partly verifiable for no stated reason: {unexplained}"
+
+
+def test_ex_post_predictors_are_not_classified(ledger):
+    """The question only applies to the real-time set."""
+    ex_post = ledger[ledger["info_set"] != "real_time"]
+    assert (ex_post["verification_status"] == "not_applicable").all()

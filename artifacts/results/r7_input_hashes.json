@@ -1,7 +1,7 @@
 {
-  "commit": "211551f80998d0cb412445cf245bd63caa0e9665",
-  "commit_short": "211551f",
-  "generated_utc": "2026-12-31T09:58:51Z",
+  "commit": "b964ff66bac886b4b3cd5d67912f041f2633baed",
+  "commit_short": "b964ff6",
+  "generated_utc": "2027-01-01T03:08:14Z",
   "inputs": {
     "artifacts/models/final_classifiers.pkl": {
       "bytes": 771751,
@@ -87,6 +87,12 @@
       "note": "74 events with targets and predictors; read by every modelling stage",
       "sha256": "1dca8c78e0afecce2e59a50c493eea4f5e92cebb3e3b92ff15434b35e53f2345"
     },
+    "artifacts/tables/event_study_caar.parquet": {
+      "bytes": 14349,
+      "group": "data",
+      "note": "CAAR/CAAV with the event-study test statistics; written by run_event_study.py, which is not a pipeline stage, and read by placebo_randomization_test",
+      "sha256": "fba9345926caf85bf9bf441f0ca6319d5916731a7a7f593211a8454a17482ecb"
+    },
     "artifacts/tables/market.parquet": {
       "bytes": 140890,
       "group": "data",
@@ -104,12 +110,18 @@
       "group": "data",
       "note": "market factor for the single-index abnormal-return model",
       "sha256": "8235bac7e080df4a5985292d6a40ab856cf4c88208a1f0c68f2edc8c13e891ad"
+    },
+    "artifacts/tables/verdict_table.parquet": {
+      "bytes": 18247,
+      "group": "data",
+      "note": "model-versus-benchmark verdicts including the 18 Y2 turnover rows; written by patch_mlp_tier.py, which is not a pipeline stage, and read by build_final_tables",
+      "sha256": "45eedcba8ddc23004d7b60aae9a8b8186d3e7e08ec7ad79a05e656ecf97060d5"
     }
   },
   "missing": [],
-  "n_data_inputs": 7,
-  "n_inputs": 17,
+  "n_data_inputs": 9,
+  "n_inputs": 19,
   "n_model_pickles": 10,
-  "specification_note": "The change specification refers to 11 hashes. This repository yields 7 data inputs and 10 model pickles; neither is 11, and the specification's set cannot be reconstructed from the code.",
-  "working_tree_clean": true
+  "specification_note": "The change specification refers to 11 hashes. The membership rule -- read by the release pipeline, written by no pipeline stage -- yields 9 data inputs and 10 model pickles. aspi_grid_metrics and prediction_ledger are excluded despite looking like inputs, because run_aspi_return_grid and build_prediction_ledger write them.",
+  "working_tree_clean": false
 }

@@ -677,3 +677,54 @@ repository and a plausible-looking date here would propagate into the submission
 settled is written down: the one-archival-venue-at-a-time rule, why a dissertation deposit
 does not normally conflict with it, and the EM-DAT redistribution constraint that the
 availability sentence must carry.
+
+## R8 (A1, A7/RC-03): frozen-input membership rule corrected
+
+The input set was decided by rule: an artifact the release pipeline reads that no
+pipeline stage writes. Applying it correctly gives **9** data inputs, not the 7 first
+shipped. `event_study_caar` and `verdict_table` join the list: `run_event_study.py` and
+`patch_mlp_tier.py` write them, and neither is a stage in `run_all.py`.
+
+Two further artifacts that look like inputs are deliberately excluded. `aspi_grid_metrics`
+and `prediction_ledger` are written by `run_aspi_return_grid` and
+`build_prediction_ledger`, both pipeline stages. They are outputs that happen to be
+expensive to rebuild — the grid takes about three hours and is routinely skipped — and
+calling them frozen would make the file assert the opposite of the truth.
+
+**The count is 9, not the 11 the specification names.** An earlier note in this changelog
+floated a 7 + 4 = 11 reconstruction; that was wrong, built from a scan that matched
+readers as well as writers. The corrected rule gives 9 data inputs and 10 model pickles.
+Neither was padded. `tests/test_input_hashes_r8.py` fails if any listed input is written
+by a stage, which is the property that makes the list checkable rather than asserted.
+
+## R8 (A2/RC-04): the 25/9 availability split, derived rather than transcribed
+
+`build_feature_availability.py` now writes a `verification_status` column, and the test
+that was skipped for want of it is live.
+
+The rule asks one question of each real-time predictor: could a reader holding only
+published data recompute this value exactly? Three things answer no, for three different
+reasons:
+
+- **a fitted model** — `garch_cond_vol` depends on estimation choices
+- **an internal availability flag** — `garch_cond_vol_available`,
+  `volume_features_available` describe this pipeline's own inputs
+- **a disaster record** — type and timing come from EM-DAT, which is revised and cannot
+  be redistributed under its licence
+
+Everything else is an exchange price or volume series, or an externally published index
+or rate, and is verifiable.
+
+Applied to the 34 real-time predictors: **25 verifiable, 9 partly verifiable**, matching
+the manuscript. The rule was written from the reasoning above and then run; the agreement
+is a check on it, not its purpose. A second test asserts every partly-verifiable member
+falls under one of the three stated kinds, so a future addition cannot join the set
+without a reason.
+
+## R8 (A7/RC-09): frozen baseline left verified, not regenerated
+
+Decision recorded. `freeze_baseline.py` unpickles `results_regression.pkl` and
+`splits.pkl`, written under scikit-learn 1.5.2 against an environment now on 1.9.1, and
+R7 forbids loading them. `dataset.parquet` was never rebuilt, so the Y2 targets the guard
+pins are unchanged and `test_volume_target_frozen.py` passes unchanged. Regenerating a
+frozen guard from objects built under a different library version would defeat the guard.

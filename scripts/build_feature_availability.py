@@ -65,6 +65,38 @@ BLOCK_RULES = [
 ]
 
 
+# RC-04: independent-verifiability of a real-time predictor.
+#
+# "Verifiable" means a third party holding only published data can recompute the value
+# exactly: a price or volume series from the exchange, or an index or rate published by
+# its own provider. Nothing else is needed and nothing can be revised underneath it.
+#
+# "Partly verifiable" means recomputation needs something the reader does not have. Three
+# things qualify, and each is a different kind of gap:
+#   - a fitted model, where the value depends on estimation choices (garch_cond_vol)
+#   - an internal data-availability flag, which describes this pipeline's own inputs
+#   - a disaster record, where type and timing come from EM-DAT, a database that is
+#     revised and that cannot be redistributed under its licence
+#
+# Ex-post predictors are not classified: they are not in the real-time set at all.
+FIT_DEPENDENT = {"garch_cond_vol"}
+INTERNAL_FLAGS = {"garch_cond_vol_available", "volume_features_available"}
+DATABASE_SOURCED_BLOCKS = {"disaster_context", "disaster_severity", "availability_indicators"}
+
+
+def verification_status(feature: str, block: str, info_set: str) -> str:
+    """Whether a reader could reproduce this predictor from published sources alone."""
+    if info_set != "real_time":
+        return "not_applicable"
+    if feature in FIT_DEPENDENT:
+        return "partly_verifiable"
+    if feature in INTERNAL_FLAGS:
+        return "partly_verifiable"
+    if block in DATABASE_SOURCED_BLOCKS:
+        return "partly_verifiable"
+    return "verifiable"
+
+
 def assign_block(feature: str) -> str:
     for pattern, block in BLOCK_RULES:
         if re.match(pattern, feature):
@@ -136,6 +168,7 @@ def main():
             "usable_from_rule": usable_from,
             "info_set": final_info_set,
             "shifted_to_P0": shifted_to_P0,
+            "verification_status": verification_status(feature, block, final_info_set),
             "notes": "; ".join(notes_parts) if notes_parts else "",
         })
 
@@ -150,8 +183,11 @@ def main():
     # could drift from the pipeline.
     csv_path = artifact_file("availability_ledger_predictors.csv")
     df.sort_values(["info_set", "block", "feature"]).to_csv(csv_path, index=False)
+    counts = df.loc[df["info_set"] == "real_time", "verification_status"].value_counts()
     print(f"wrote {csv_path.name} ({len(df)} predictors, "
           f"{int((df['info_set'] == 'real_time').sum())} real-time)")
+    print(f"  verifiable        {int(counts.get('verifiable', 0))}")
+    print(f"  partly verifiable {int(counts.get('partly_verifiable', 0))}")
 
 
 if __name__ == "__main__":

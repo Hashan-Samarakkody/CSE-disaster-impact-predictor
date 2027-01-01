@@ -26,9 +26,9 @@
       "sha256": "1a0c45eecb7de8ec912f9fe7660d28e0de85548fc4cde3080c31d4c2c0c5dc43"
     },
     "artifacts/results/r7_input_hashes.json": {
-      "bytes": 5089,
+      "bytes": 5951,
       "group": "results",
-      "sha256": "4818f7fcf034fbe869200fa590ad02c5eb4a2cdd91cf0fb63d0ae488ba04e524"
+      "sha256": "c8566b294960019f2a50cb144b7e5042ff9427ae98e2f20691bffbca836490f9"
     },
     "artifacts/results/r7_numbers.json": {
       "bytes": 476,
@@ -156,9 +156,9 @@
       "sha256": "340cfef7aaf2e8135956cc3fd1c67fde86355df59c4d474d08d59c0fc3fe11a2"
     },
     "artifacts/tables/availability_ledger_predictors.csv": {
-      "bytes": 9344,
+      "bytes": 10311,
       "group": "tables",
-      "sha256": "9ce14bd263d3500e4983111b7ffa848e087537e594a115b3307465e700bd38a7"
+      "sha256": "8b063162104bf48cebd83e85bfdef86f8b8c93f407e5e4a2e159c5fec08b7986"
     },
     "artifacts/tables/classification_summary.parquet": {
       "bytes": 14855,
@@ -231,9 +231,9 @@
       "sha256": "7e9d541dd949f6bd86e2697ccaa32774e7e38ce0f381e666cbd66d88ba9991b1"
     },
     "artifacts/tables/feature_availability.parquet": {
-      "bytes": 8187,
+      "bytes": 8960,
       "group": "tables",
-      "sha256": "732f4a6a5bbb702e805d4d7f68898ab208c9c68ce93414ac5e9dc27f867e3c81"
+      "sha256": "8fd4a5c437e13fee79dbbd3916a612da22d30c12159023637ea48f143b14af82"
     },
     "artifacts/tables/hurdle_table.parquet": {
       "bytes": 3253,
@@ -701,9 +701,9 @@
       "sha256": "f4b865ba2bf35da9a731326c2407a04d45d0ef5b01393787fc3639dda0267bb2"
     }
   },
-  "commit": "afac341098f13b761b80134fc31b91e4f3919179",
-  "commit_short": "afac341",
-  "generated_utc": "2026-12-31T09:59:19Z",
+  "commit": "b964ff66bac886b4b3cd5d67912f041f2633baed",
+  "commit_short": "b964ff6",
+  "generated_utc": "2027-01-01T03:08:17Z",
   "n_artifacts": 140,
-  "working_tree_clean": true
+  "working_tree_clean": false
 }

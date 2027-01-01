@@ -21,10 +21,15 @@ tests/test_input_hashes_r8.py checks the list stays correct: no pipeline stage m
 any member, and every member must exist.
 
 Note on the count: the change specification refers to "the 11 hashes in
-r7_input_hashes.json". This script finds 7 data inputs and 10 model pickles, so neither
-group is 11 and the specification's set cannot be reconstructed from the repository. The
-counts are reported as they are; do not pad or trim either group to reach 11 without
-saying which artifacts were added or removed and why.
+r7_input_hashes.json". Applying the membership rule above gives 9 data inputs, not 11,
+plus 10 model pickles. Two further artifacts that look like inputs, aspi_grid_metrics and
+prediction_ledger, are excluded because pipeline stages write them: run_aspi_return_grid
+and build_prediction_ledger. They are outputs that happen to be expensive to rebuild, and
+calling them frozen would make this file assert the opposite of the truth.
+
+The counts are reported as found. Do not pad or trim either group to reach 11 without
+saying which artifacts moved and why; tests/test_input_hashes_r8.py fails if a listed
+input is written by any stage.
 """
 from __future__ import annotations
 
@@ -55,6 +60,12 @@ DATA_INPUTS = {
         "the Y2 turnover guard; test_volume_target_frozen.py compares against it",
     "artifacts/tables/aspi_expected_return_market_only.parquet":
         "market-only expected returns used as a benchmark in the return grid",
+    "artifacts/tables/event_study_caar.parquet":
+        "CAAR/CAAV with the event-study test statistics; written by run_event_study.py, "
+        "which is not a pipeline stage, and read by placebo_randomization_test",
+    "artifacts/tables/verdict_table.parquet":
+        "model-versus-benchmark verdicts including the 18 Y2 turnover rows; written by "
+        "patch_mlp_tier.py, which is not a pipeline stage, and read by build_final_tables",
 }
 
 # Model objects carried over from the earlier phase. Separated because R7 forbids loading
@@ -111,9 +122,11 @@ def main() -> None:
         "n_model_pickles": n_models,
         "missing": missing,
         "specification_note": (
-            "The change specification refers to 11 hashes. This repository yields "
-            f"{n_data} data inputs and {n_models} model pickles; neither is 11, and the "
-            "specification's set cannot be reconstructed from the code."
+            "The change specification refers to 11 hashes. The membership rule -- read by "
+            "the release pipeline, written by no pipeline stage -- yields "
+            f"{n_data} data inputs and {n_models} model pickles. aspi_grid_metrics and "
+            "prediction_ledger are excluded despite looking like inputs, because "
+            "run_aspi_return_grid and build_prediction_ledger write them."
         ),
         "inputs": entries,
     }
