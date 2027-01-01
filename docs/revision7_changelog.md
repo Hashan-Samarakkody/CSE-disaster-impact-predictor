@@ -775,3 +775,50 @@ preceding fold to train on. `verify_r7_numbers` declares this in `STRUCTURAL_SUB
 with the reason, and requires the set to be a strict subset: fewer events is explicable,
 a different event is a defect. Every comparison is computed on the events the model and
 its benchmark share, so no pairing is manufactured.
+
+## R8 (A1, C1/RC-02, RC-11, RP-01, RP-03): manuscript build machinery, without the prose
+
+The chapter sources are still absent, and were not reconstructed from the submitted PDF
+— re-typing 119 pages would put transcription drift into the exact text the reviewer
+wants held to one canonical source. What could be built is the machinery those sources
+will be built by, all of it written against release artifacts.
+
+**`manuscript/numbers.json` (RC-02, RP-01).** `build_manuscript_numbers.py` now also
+emits a keyed form: 90 manuscript numbers plus 6 release-verification scalars, 96 in all.
+Keys are `artifact.column`, derived rather than hand-assigned, so a number cannot be
+added without a key and a key cannot drift from its source. Zero collisions across all
+90; a collision is fatal, since two numbers under one key is the confusion the file
+exists to prevent.
+
+**`manuscript/build/build.py` (RC-11, RP-01).** Resolves `{N:key}`, `{T:name}` and
+`{F:name}`, and checks sequential table and figure numbering and balanced references.
+Fail-closed by design: an unresolved placeholder aborts with the key and the file, and is
+never rendered literally, blanked or guessed.
+
+One defect found by its own test: the citation scan counted definition lines as
+citations, because `[@key]:` opens with the same shape as `[@key]`. Nothing would ever
+have looked uncited. Definition lines are now stripped before the scan.
+
+**`manuscript/paper/tables_paper.py` (RP-03).** Tables II, IV, VI and VII, and Table III
+as the four rows A3 asked for:
+
+| Series | Sample | n | Cumulative | Corrado p | Randomization p |
+|---|---|---|---|---|---|
+| Return | descriptive | 74 | 0.0006 | .893 | n/a |
+| Return | matched reference | 74 | 0.0006 | n/a | .898 |
+| Turnover | descriptive | 66 | 0.6296 | .024 | n/a |
+| Turnover | matched reference | 61 | 0.6812 | n/a | .351 |
+
+The 66-event and 61-event turnover statistics are separate rows with their own n, and
+cells that do not apply to a row are `n/a` rather than carried across. Table VI raises
+rather than renders if Aalen–Johansen ever reappears in the IBS columns. Table VII
+carries the reviewer's decision wording verbatim.
+
+**`manuscript/Makefile`** with `thesis`, `paper`, `paper-blind`, `check`, `tables` and
+`numbers`. Targets needing the absent sources stop with a message naming what is missing,
+rather than producing a partial document. **`make` is not installed here, so the Makefile
+is committed unexercised** — the Python entry points have all been run and are the
+reliable path until someone with `make` confirms the targets.
+
+`tests/test_manuscript_build_r8.py` drives the resolver with synthetic documents, so the
+fail-closed guarantee is tested now rather than when the prose lands. 336 tests pass.

@@ -1,0 +1,587 @@
+{
+  "generated_by": "scripts/build_manuscript_numbers.py",
+  "note": "Keys are artifact.column. Resolve {N:key} against this file; an unresolved key must fail the build rather than print a placeholder.",
+  "numbers": {
+    "aspi_direction_metrics.auc_ci_high_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "auc_ci_high[h=10,logistic]",
+      "location": "Table 10: logistic h=10 AUC CI upper",
+      "value": 0.94
+    },
+    "aspi_direction_metrics.auc_ci_low_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "auc_ci_low[h=10,logistic]",
+      "location": "Table 10: logistic h=10 AUC CI lower",
+      "value": 0.657
+    },
+    "aspi_direction_metrics.balanced_accuracy_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "balanced_accuracy[h=10,logistic]",
+      "location": "Table 10: logistic h=10 balanced accuracy",
+      "value": 0.7569
+    },
+    "aspi_direction_metrics.mcc_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "mcc[h=10,logistic]",
+      "location": "Table 10: logistic h=10 MCC",
+      "value": 0.53
+    },
+    "aspi_direction_metrics.n_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "n[h=10,logistic]",
+      "location": "Table 10: test n",
+      "value": 40
+    },
+    "aspi_direction_metrics.roc_auc_h_10_logistic": {
+      "artifact": "aspi_direction_metrics.parquet",
+      "column": "roc_auc[h=10,logistic]",
+      "location": "Table 10: logistic h=10 AUC",
+      "value": 0.817
+    },
+    "aspi_direction_permutation.n_permutations_primary": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "n_permutations[primary]",
+      "location": "Tables 16a/17: B",
+      "value": 5000
+    },
+    "aspi_direction_permutation.observed_auc_h_10_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=10,logistic]",
+      "location": "Appendix K: AUC h=10 logistic",
+      "value": 0.817
+    },
+    "aspi_direction_permutation.observed_auc_h_10_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=10,random_forest]",
+      "location": "Appendix K: AUC h=10 random_forest",
+      "value": 0.7093
+    },
+    "aspi_direction_permutation.observed_auc_h_15_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=15,logistic]",
+      "location": "Appendix K: AUC h=15 logistic",
+      "value": 0.6942
+    },
+    "aspi_direction_permutation.observed_auc_h_15_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=15,random_forest]",
+      "location": "Appendix K: AUC h=15 random_forest",
+      "value": 0.5489
+    },
+    "aspi_direction_permutation.observed_auc_h_1_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=1,logistic]",
+      "location": "Appendix K: AUC h=1 logistic",
+      "value": 0.5869
+    },
+    "aspi_direction_permutation.observed_auc_h_1_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=1,random_forest]",
+      "location": "Appendix K: AUC h=1 random_forest",
+      "value": 0.6125
+    },
+    "aspi_direction_permutation.observed_auc_h_20_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=20,logistic]",
+      "location": "Appendix K: AUC h=20 logistic",
+      "value": 0.6375
+    },
+    "aspi_direction_permutation.observed_auc_h_20_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=20,random_forest]",
+      "location": "Appendix K: AUC h=20 random_forest",
+      "value": 0.585
+    },
+    "aspi_direction_permutation.observed_auc_h_5_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=5,logistic]",
+      "location": "Appendix K: AUC h=5 logistic",
+      "value": 0.5739
+    },
+    "aspi_direction_permutation.observed_auc_h_5_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[h=5,random_forest]",
+      "location": "Appendix K: AUC h=5 random_forest",
+      "value": 0.5439
+    },
+    "aspi_direction_permutation.observed_auc_primary": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "observed_auc[primary]",
+      "location": "Tables 16a/17: primary permutation AUC",
+      "value": 0.817
+    },
+    "aspi_direction_permutation.p_value_h_10_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=10,logistic]",
+      "location": "Appendix K: permutation p h=10 logistic",
+      "value": 0.0004
+    },
+    "aspi_direction_permutation.p_value_h_10_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=10,random_forest]",
+      "location": "Appendix K: permutation p h=10 random_forest",
+      "value": 0.0138
+    },
+    "aspi_direction_permutation.p_value_h_15_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=15,logistic]",
+      "location": "Appendix K: permutation p h=15 logistic",
+      "value": 0.0206
+    },
+    "aspi_direction_permutation.p_value_h_15_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=15,random_forest]",
+      "location": "Appendix K: permutation p h=15 random_forest",
+      "value": 0.2885
+    },
+    "aspi_direction_permutation.p_value_h_1_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=1,logistic]",
+      "location": "Appendix K: permutation p h=1 logistic",
+      "value": 0.1854
+    },
+    "aspi_direction_permutation.p_value_h_1_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=1,random_forest]",
+      "location": "Appendix K: permutation p h=1 random_forest",
+      "value": 0.1262
+    },
+    "aspi_direction_permutation.p_value_h_20_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=20,logistic]",
+      "location": "Appendix K: permutation p h=20 logistic",
+      "value": 0.077
+    },
+    "aspi_direction_permutation.p_value_h_20_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=20,random_forest]",
+      "location": "Appendix K: permutation p h=20 random_forest",
+      "value": 0.1842
+    },
+    "aspi_direction_permutation.p_value_h_5_logistic": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=5,logistic]",
+      "location": "Appendix K: permutation p h=5 logistic",
+      "value": 0.1934
+    },
+    "aspi_direction_permutation.p_value_h_5_random_forest": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[h=5,random_forest]",
+      "location": "Appendix K: permutation p h=5 random_forest",
+      "value": 0.3245
+    },
+    "aspi_direction_permutation.p_value_primary": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "p_value[primary]",
+      "location": "Tables 16a/17: primary permutation p",
+      "value": 0.0004
+    },
+    "aspi_direction_permutation.perm_auc_mean_primary": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "perm_auc_mean[primary]",
+      "location": "Table 16a: permutation AUC mean",
+      "value": 0.4994
+    },
+    "aspi_direction_permutation.perm_auc_p95_primary": {
+      "artifact": "aspi_direction_permutation.parquet",
+      "column": "perm_auc_p95[primary]",
+      "location": "Table 16a: permutation AUC 95th pct",
+      "value": 0.6591
+    },
+    "docs_audit_md_narrative_section_3771.ci_ex_post_real_time_rmse_delta": {
+      "artifact": "docs/audit.md (narrative, section 3771)",
+      "column": "CI[ex_post - real_time RMSE delta]",
+      "location": "text: RT vs EP equivalence test CI",
+      "note": "Same provenance caveat as \u0394RMSE above.",
+      "value": [
+        -0.074,
+        0.309
+      ]
+    },
+    "docs_audit_md_narrative_section_3771.ex_post_real_time_rmse_delta_h_5_k_10": {
+      "artifact": "docs/audit.md (narrative, section 3771)",
+      "column": "ex_post - real_time RMSE delta, h=5, k=10",
+      "location": "text: RT vs EP equivalence test \u0394RMSE",
+      "note": "CURRENT_NUMBERS.md cites robustness_suite.parquet (RT_vs_EP row) but no such row exists. Value sourced from docs/audit.md. robustness_suite.parquet has separate real_time and ex_post rows.",
+      "value": 0.133
+    },
+    "event_study_caar.caar_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "caar[return,k=5]",
+      "location": "Table 7: CAAR return k=5",
+      "value": 0.0006
+    },
+    "event_study_caar.caar_volume_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "caar[volume,k=5]",
+      "location": "Table 7: CAAR volume k=5",
+      "value": 0.6296
+    },
+    "event_study_caar.ci_high_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "ci_high[return,k=5]",
+      "location": "Table 7: CAAR return CI upper",
+      "value": 0.0067
+    },
+    "event_study_caar.ci_high_volume_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "ci_high[volume,k=5]",
+      "location": "Table 7: CAAR volume CI upper",
+      "value": 1.416
+    },
+    "event_study_caar.ci_low_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "ci_low[return,k=5]",
+      "location": "Table 7: CAAR return CI lower",
+      "value": -0.0056
+    },
+    "event_study_caar.ci_low_volume_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "ci_low[volume,k=5]",
+      "location": "Table 7: CAAR volume CI lower",
+      "value": -0.1567
+    },
+    "event_study_caar.mean_cross_correlation_return": {
+      "artifact": "event_study_caar.parquet",
+      "column": "mean_cross_correlation[return]",
+      "location": "Table 7: return mean pairwise r",
+      "value": 0.9977
+    },
+    "event_study_caar.mean_cross_correlation_volume": {
+      "artifact": "event_study_caar.parquet",
+      "column": "mean_cross_correlation[volume]",
+      "location": "Table 7: volume mean pairwise r",
+      "value": 1.0
+    },
+    "event_study_caar.p_corrado_volume_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "p_corrado[volume,k=5]",
+      "location": "Table 7: volume p_Corrado",
+      "value": 0.0237
+    },
+    "event_study_caar.p_cross_sectional_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "p_cross_sectional[return,k=5]",
+      "location": "Table 7: return p_cross",
+      "value": 0.8597
+    },
+    "event_study_caar.t_bmp_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "t_bmp[return,k=5]",
+      "location": "Table 7: return t_BMP",
+      "value": -0.042
+    },
+    "event_study_caar.t_corrado_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "t_corrado[return,k=5]",
+      "location": "Table 7: return t_Corrado",
+      "value": -0.134
+    },
+    "event_study_caar.t_corrado_volume_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "t_corrado[volume,k=5]",
+      "location": "Table 7: volume t_Corrado",
+      "value": 2.261
+    },
+    "event_study_caar.t_cross_sectional_return_k_5": {
+      "artifact": "event_study_caar.parquet",
+      "column": "t_cross_sectional[return,k=5]",
+      "location": "Table 7: return t_cross",
+      "value": 0.177
+    },
+    "landmark_recovery_metrics.brier_t10_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t10[best model]",
+      "location": "Table 8a: Brier score t=10",
+      "value": 0.352
+    },
+    "landmark_recovery_metrics.brier_t10_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t10[km_train_baseline]",
+      "location": "Table 8a: KM Brier t=10",
+      "value": 0.272
+    },
+    "landmark_recovery_metrics.brier_t20_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t20[best model]",
+      "location": "Table 8a: Brier score t=20",
+      "value": 0.301
+    },
+    "landmark_recovery_metrics.brier_t20_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t20[km_train_baseline]",
+      "location": "Table 8a: KM Brier t=20",
+      "value": 0.223
+    },
+    "landmark_recovery_metrics.brier_t30_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t30[best model]",
+      "location": "Table 8a: Brier score t=30",
+      "value": 0.224
+    },
+    "landmark_recovery_metrics.brier_t30_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t30[km_train_baseline]",
+      "location": "Table 8a: KM Brier t=30",
+      "value": 0.203
+    },
+    "landmark_recovery_metrics.brier_t60_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t60[best model]",
+      "location": "Table 8a: Brier score t=60",
+      "value": 0.17
+    },
+    "landmark_recovery_metrics.brier_t60_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t60[km_train_baseline]",
+      "location": "Table 8a: KM Brier t=60",
+      "value": 0.13
+    },
+    "landmark_recovery_metrics.brier_t90_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t90[best model]",
+      "location": "Table 8a: Brier score t=90",
+      "value": 0.091
+    },
+    "landmark_recovery_metrics.brier_t90_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "brier_t90[km_train_baseline]",
+      "location": "Table 8a: KM Brier t=90",
+      "value": 0.042
+    },
+    "landmark_recovery_metrics.c_index_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "c_index[best model]",
+      "location": "Table 8: best model C-index",
+      "value": 0.616
+    },
+    "landmark_recovery_metrics.c_index_ci_high_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "c_index_ci_high[best model]",
+      "location": "Table 8: best model C-index CI upper",
+      "value": 0.784
+    },
+    "landmark_recovery_metrics.c_index_ci_low_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "c_index_ci_low[best model]",
+      "location": "Table 8: best model C-index CI lower",
+      "value": 0.422
+    },
+    "landmark_recovery_metrics.c_index_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "c_index[km_train_baseline]",
+      "location": "Table 8: KM baseline C-index",
+      "value": 0.471
+    },
+    "landmark_recovery_metrics.ibs_10_30_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_30[best model]",
+      "location": "Table 8a: best model IBS 10-30",
+      "value": 0.294
+    },
+    "landmark_recovery_metrics.ibs_10_30_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_30[km_train_baseline]",
+      "location": "Table 8a: KM baseline IBS 10-30",
+      "value": 0.23
+    },
+    "landmark_recovery_metrics.ibs_10_90_best_model": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_90[best model]",
+      "location": "Table 8a: best model IBS 10-90",
+      "value": 0.197
+    },
+    "landmark_recovery_metrics.ibs_10_90_km_train_baseline": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "ibs_10_90[km_train_baseline]",
+      "location": "Table 8a: KM baseline IBS 10-90",
+      "value": 0.152
+    },
+    "landmark_recovery_metrics.model_best_c_index": {
+      "artifact": "landmark_recovery_metrics.parquet",
+      "column": "model[best c_index]",
+      "location": "Table 8: best model name",
+      "value": "aft_weibull_k20"
+    },
+    "minimum_detectable_effect.mde_rmse_y1_10d": {
+      "artifact": "minimum_detectable_effect.parquet",
+      "column": "mde_rmse[Y1_10D]",
+      "location": "Table 17 / appendix: MDE Y1_10D",
+      "value": 3.236
+    },
+    "minimum_detectable_effect.mde_rmse_y1_5d": {
+      "artifact": "minimum_detectable_effect.parquet",
+      "column": "mde_rmse[Y1_5D]",
+      "location": "Table 17 / appendix: MDE Y1_5D",
+      "value": 1.735
+    },
+    "minimum_detectable_effect.mde_rmse_y2_5d": {
+      "artifact": "minimum_detectable_effect.parquet",
+      "column": "mde_rmse[Y2_5D]",
+      "location": "Table 17 / appendix: MDE Y2_5D",
+      "value": 0.417
+    },
+    "minimum_detectable_effect.mde_rmse_y3": {
+      "artifact": "minimum_detectable_effect.parquet",
+      "column": "mde_rmse[Y3]",
+      "location": "Table 17 / appendix: MDE Y3",
+      "value": 13.39
+    },
+    "sample_accounting.n_events_total": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_events_total",
+      "location": "abstract / Table 4: total qualifying disasters",
+      "value": 74
+    },
+    "sample_accounting.n_held_out_y1_aspi_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_held_out[Y1_ASPI_5D]",
+      "location": "Table 4: Y1 held-out events",
+      "value": 40
+    },
+    "sample_accounting.n_held_out_y2_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_held_out[Y2_5D]",
+      "location": "Table 4: Y2 held-out events",
+      "value": 34
+    },
+    "sample_accounting.n_held_out_y3_recovery_time": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_held_out[Y3_recovery_time]",
+      "location": "Table 4: Y3 held-out events",
+      "value": 40
+    },
+    "sample_accounting.n_labelled_y1_aspi_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_labelled[Y1_ASPI_5D]",
+      "location": "Table 4: Y1 labelled events",
+      "value": 74
+    },
+    "sample_accounting.n_labelled_y2_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_labelled[Y2_5D]",
+      "location": "Table 4: Y2 labelled events",
+      "value": 61
+    },
+    "sample_accounting.n_labelled_y3_recovery_time": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_labelled[Y3_recovery_time]",
+      "location": "Table 4: Y3 labelled events",
+      "value": 74
+    },
+    "sample_accounting.n_purged_y1_aspi_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_purged[Y1_ASPI_5D]",
+      "location": "Table 4: Y1 purged",
+      "value": 1
+    },
+    "sample_accounting.n_purged_y2_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_purged[Y2_5D]",
+      "location": "Table 4: Y2 purged",
+      "value": 1
+    },
+    "sample_accounting.n_purged_y3_recovery_time": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_purged[Y3_recovery_time]",
+      "location": "Table 4: Y3 purged",
+      "value": 2
+    },
+    "sample_accounting.n_unevaluated_tail_y1_aspi_5d": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_unevaluated_tail[Y1_ASPI_5D]",
+      "location": "Table 4: Y1 tail",
+      "value": 4
+    },
+    "sample_accounting.n_unevaluated_tail_y3_recovery_time": {
+      "artifact": "sample_accounting.parquet",
+      "column": "n_unevaluated_tail[Y3_recovery_time]",
+      "location": "Table 4: Y3 tail",
+      "value": 4
+    },
+    "verdict_table.ci_high_y2_rf_naive_zero_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "ci_high[Y2,RF,naive_zero,confirmatory]",
+      "location": "Table 9: Y2 RF CI upper",
+      "value": 0.175
+    },
+    "verdict_table.ci_low_y2_rf_naive_zero_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "ci_low[Y2,RF,naive_zero,confirmatory]",
+      "location": "Table 9: Y2 RF CI lower",
+      "value": 0.037
+    },
+    "verdict_table.count_confirmatory_true": {
+      "artifact": "verdict_table.parquet",
+      "column": "count(confirmatory==True)",
+      "location": "Table 9: confirmatory family size (24)",
+      "value": 49
+    },
+    "verdict_table.delta_rmse_y2_rf_naive_zero_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "delta_rmse[Y2,RF,naive_zero,confirmatory]",
+      "location": "Table 9 / abstract: Y2 RF \u0394RMSE",
+      "value": 0.106
+    },
+    "verdict_table.holm_alpha_protocol": {
+      "artifact": "verdict_table.parquet",
+      "column": "Holm alpha (protocol)",
+      "location": "Table 9 / stats guide: Holm \u03b1",
+      "value": 0.05
+    },
+    "verdict_table.holm_significant_y2_rf_naive_zero_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "holm_significant[Y2,RF,naive_zero,confirmatory]",
+      "location": "Table 9: Y2 Holm significant",
+      "value": true
+    },
+    "verdict_table.p_holm_min_y1_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "p_holm.min()[Y1 confirmatory]",
+      "location": "Table 9: Y1 smallest Holm p",
+      "value": 1.0
+    },
+    "verdict_table.p_holm_y2_rf_naive_zero_confirmatory": {
+      "artifact": "verdict_table.parquet",
+      "column": "p_holm[Y2,RF,naive_zero,confirmatory]",
+      "location": "Table 9 / stats guide: Y2 RF Holm p",
+      "value": 0.0238
+    },
+    "verification.ledger_events": {
+      "artifact": "r7_numbers.json",
+      "column": "ledger_events",
+      "location": "release verification",
+      "value": 40
+    },
+    "verification.ledger_rows": {
+      "artifact": "r7_numbers.json",
+      "column": "ledger_rows",
+      "location": "release verification",
+      "value": 19362
+    },
+    "verification.max_abs_rmse_difference": {
+      "artifact": "r7_numbers.json",
+      "column": "max_abs_rmse_difference",
+      "location": "release verification",
+      "value": 0.0
+    },
+    "verification.n_specifications_reconciled": {
+      "artifact": "r7_numbers.json",
+      "column": "n_specifications_reconciled",
+      "location": "release verification",
+      "value": 470
+    },
+    "verification.y2_comparisons": {
+      "artifact": "r7_numbers.json",
+      "column": "y2_comparisons",
+      "location": "release verification",
+      "value": 18
+    },
+    "verification.y2_max_abs_diff": {
+      "artifact": "r7_numbers.json",
+      "column": "y2_max_abs_diff",
+      "location": "release verification",
+      "value": 0.0
+    }
+  }
+}

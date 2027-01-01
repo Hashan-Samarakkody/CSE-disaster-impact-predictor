@@ -8,6 +8,7 @@ Run from repo root:
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -233,6 +234,49 @@ def main() -> None:
     OUT.write_text(json.dumps({"generated_by": "scripts/build_manuscript_numbers.py",
                                "numbers": nums}, indent=2))
     print(f"wrote {len(nums)} entries to {OUT.name}")
+    _write_keyed(nums)
+
+
+def _key_for(entry: dict) -> str:
+    """Stable {N:key} name for one number: artifact.column, lowercased and slugged.
+
+    Derived rather than hand-assigned so a new number cannot be added without a key,
+    and so a key cannot silently drift from the artifact it came from. Collisions are
+    fatal: two numbers under one key is exactly the mix-up this file exists to prevent.
+    """
+    artifact = re.sub(r"\.(parquet|json|md|csv)$", "", str(entry["artifact"]))
+    artifact = re.sub(r"[^a-z0-9]+", "_", artifact.lower()).strip("_")
+    column = re.sub(r"[^a-z0-9]+", "_", str(entry["column"]).lower()).strip("_")
+    return f"{artifact}.{column}"
+
+
+def _write_keyed(nums: list[dict]) -> None:
+    """Emit manuscript/numbers.json, the keyed form RP-01 resolves {N:key} against."""
+    keyed: dict[str, dict] = {}
+    for entry in nums:
+        key = _key_for(entry)
+        if key in keyed:
+            raise ValueError(
+                f"duplicate number key {key!r}: "
+                f"{keyed[key]['location']} and {entry['location']}")
+        keyed[key] = {k: v for k, v in entry.items()}
+
+    verification = ROOT / "artifacts" / "results" / "r7_numbers.json"
+    if verification.exists():
+        for name, value in json.loads(verification.read_text(encoding="utf-8")).items():
+            if isinstance(value, (int, float, str)) or value is None:
+                keyed[f"verification.{name}"] = {
+                    "value": value, "artifact": "r7_numbers.json", "column": name,
+                    "location": "release verification"}
+
+    out = ROOT / "manuscript" / "numbers.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(
+        {"generated_by": "scripts/build_manuscript_numbers.py",
+         "note": "Keys are artifact.column. Resolve {N:key} against this file; an "
+                 "unresolved key must fail the build rather than print a placeholder.",
+         "numbers": keyed}, indent=2, sort_keys=True), encoding="utf-8")
+    print(f"wrote {len(keyed)} keyed entries to manuscript/numbers.json")
 
 
 if __name__ == "__main__":
